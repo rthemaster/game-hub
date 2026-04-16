@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connect 4 – Pirate Games</title>
+    <meta name="description" content="Drop your discs and outsmart your opponent in this pirate-themed Connect 4 challenge. Align four in a row to claim victory!" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+        /* ============================================================
+           DESIGN TOKENS & RESET — Pirate Theme (matches index.html)
+        ============================================================ */
+        :root {
+            --bg-deep:       #121212;
+            --bg-panel:      #1a1a1a;
+            --bg-panel2:     #222222;
+            --border:        #2a2a2a;
+            --accent-orange: #ff4500;
+            --accent-gold:   #d4af37;
+            --text:          #e8e8e8;
+            --text-muted:    #a8a8a8;
+            --sans:          'Roboto', sans-serif;
+            --oswald:        'Oswald', sans-serif;
+            --radius:        6px;
+            --transition:    .2s ease;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--sans);
+            background: var(--bg-deep);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 16px 48px;
+            line-height: 1.5;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        a:hover { color: var(--accent-gold); }
+
+        /* ============================================================
+           TOP NAV BAR
+        ============================================================ */
+        .top-nav {
+            width: 100%;
+            background: linear-gradient(180deg, #0a0a0a 0%, #141414 100%);
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 40px;
+        }
+
+        .top-nav .inner {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 52px;
+            padding: 0 24px;
+        }
+
+        .nav-brand {
+            font-family: var(--oswald);
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .btn-back {
+            font-family: var(--oswald);
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 8px 18px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: border-color var(--transition), color var(--transition), background var(--transition);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-back:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+            background: rgba(212,175,55,.08);
+        }
+
+        /* ============================================================
+           PAGE TITLE
+        ============================================================ */
+        .page-title {
+            font-family: var(--oswald);
+            font-size: clamp(2rem, 6vw, 3rem);
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 6px;
+            background: linear-gradient(180deg, #fff 0%, #c9c9c9 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: none;
+        }
+
+        .page-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: center;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 32px;
+        }
+
+        /* ============================================================
+           GAME CONTAINER
+        ============================================================ */
+        #connect4-game {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+            width: 100%;
+            max-width: 680px;
+        }
+
+        /* ============================================================
+           GAME INFO BAR
+        ============================================================ */
+        .game-info {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .player-turn {
+            font-family: var(--oswald);
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 12px 24px;
+            border-radius: var(--radius);
+            background: var(--bg-panel);
+            color: var(--text);
+            border: 2px solid var(--border);
+            text-align: center;
+            min-width: 200px;
+            transition: border-color var(--transition), color var(--transition);
+            box-shadow: 0 4px 16px rgba(0,0,0,.35);
+        }
+
+        .player-turn.player1 {
+            border-color: rgba(255, 69, 0, 0.8);
+            color: #ff6666;
+        }
+
+        .player-turn.player2 {
+            border-color: rgba(212, 175, 55, 0.8);
+            color: var(--accent-gold);
+        }
+
+        .game-status {
+            font-family: var(--sans);
+            font-size: 0.9rem;
+            padding: 12px 20px;
+            border-radius: var(--radius);
+            background: var(--bg-panel);
+            color: var(--accent-orange);
+            border: 1px solid var(--border);
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 4px 16px rgba(0,0,0,.35);
+        }
+
+        /* ============================================================
+           GAME BOARD
+        ============================================================ */
+        .board-container {
+            position: relative;
+            display: inline-block;
+            background: var(--bg-panel);
+            border-radius: 12px;
+            padding: 14px;
+            box-shadow: 0 8px 32px rgba(0,0,0,.45), inset 0 0 24px rgba(0,0,0,.3);
+            border: 1px solid var(--border);
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            background: rgba(18, 18, 18, 0.6);
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 8px;
+            cursor: pointer;
+            position: relative;
+            transition: opacity var(--transition);
+        }
+
+        .column:hover {
+            opacity: 0.85;
+        }
+
+        .hover-indicator {
+            position: absolute;
+            top: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 56px;
+            height: 22px;
+            background: rgba(255, 69, 0, 0.25);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity var(--transition);
+            pointer-events: none;
+        }
+
+        .column:hover .hover-indicator {
+            opacity: 1;
+        }
+
+        .cell {
+            width: 60px;
+            height: 60px;
+            background: var(--bg-deep);
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            position: relative;
+            transition: transform var(--transition), border-color var(--transition);
+        }
+
+        .cell:hover {
+            transform: scale(1.05);
+            border-color: #3a3a3a;
+        }
+
+        /* ============================================================
+           DISCS
+        ============================================================ */
+        .disc {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .disc.player1 {
+            background: radial-gradient(circle at 30% 30%, #ff9c61, var(--accent-orange));
+            box-shadow: inset -2px -2px 8px rgba(0,0,0,.5), 0 0 18px rgba(255, 69, 0, 0.45);
+        }
+
+        .disc.player2 {
+            background: radial-gradient(circle at 30% 30%, #fff0a5, var(--accent-gold));
+            box-shadow: inset -2px -2px 8px rgba(0,0,0,.35), 0 0 18px rgba(212, 175, 55, 0.45);
+        }
+
+        .disc.falling {
+            animation: drop 0.4s ease-in;
+        }
+
+        .disc.winning {
+            animation: pulse 0.6s ease-in-out infinite;
+        }
+
+        @keyframes drop {
+            0% {
+                transform: translateY(-400px);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: inset -2px -2px 5px rgba(0,0,0,.5), 0 0 15px rgba(255, 69, 0, 0.6);
+            }
+            50% {
+                box-shadow: inset -2px -2px 5px rgba(0,0,0,.5), 0 0 30px rgba(255, 69, 0, 0.9);
+            }
+        }
+
+        .empty {
+            background: var(--bg-deep);
+        }
+
+        /* ============================================================
+           BUTTONS
+        ============================================================ */
+        .button-group {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 13px 28px;
+            border: none;
+            border-radius: var(--radius);
+            font-family: var(--oswald);
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform var(--transition), box-shadow var(--transition), filter var(--transition);
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(180deg, #ff6b2e 0%, var(--accent-orange) 50%, #cc3700 100%);
+            color: #fff;
+            box-shadow: 0 0 12px rgba(255,69,0,.45), 0 4px 12px rgba(0,0,0,.45);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 22px rgba(255,69,0,.6), 0 6px 18px rgba(0,0,0,.5);
+            filter: brightness(1.08);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: rgba(212, 175, 55, 0.15);
+            color: var(--accent-gold);
+            border: 2px solid var(--accent-gold);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(212, 175, 55, 0.3);
+            box-shadow: 0 0 16px rgba(212, 175, 55, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary:active {
+            transform: translateY(0);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+            background: rgba(212,175,55,.08);
+        }
+
+        /* ============================================================
+           FOOTER
+        ============================================================ */
+        footer {
+            margin-top: 48px;
+            padding: 20px 0;
+            border-top: 1px solid var(--border);
+            width: 100%;
+            max-width: 820px;
+            font-size: .78rem;
+            color: #555;
+            text-align: center;
+            font-family: var(--sans);
+        }
+
+        /* ============================================================
+           RESPONSIVE
+        ============================================================ */
+        @media (max-width: 600px) {
+            .page-title {
+                font-size: clamp(1.5rem, 5vw, 2rem);
+            }
+
+            .cell {
+                width: 48px;
+                height: 48px;
+            }
+
+            .game-board {
+                gap: 6px;
+                padding: 8px;
+            }
+
+            .player-turn {
+                font-size: 0.85rem;
+                padding: 10px 16px;
+                min-width: 160px;
+            }
+
+            .game-status {
+                font-size: 0.85rem;
+            }
+
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .cell {
+                width: 40px;
+                height: 40px;
+            }
+
+            .game-board {
+                gap: 4px;
+                padding: 6px;
+            }
+
+            .page-title {
+                font-size: 1.3rem;
+            }
+
+            .player-turn {
+                font-size: 0.75rem;
+                padding: 8px 12px;
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+         HEADER
+    ============================================================ -->
+    <nav class="top-nav">
+        <div class="inner">
+            <span class="nav-brand">☠ Pirate Games</span>
+            <a href="/" class="btn-back">← Terug naar Menu</a>
+        </div>
+    </nav>
+
+    <h1 class="page-title">⚓ Connect 4</h1>
+    <div class="page-subtitle">Drop your discs · Outsmart your opponent · Claim the victory</div>
+
+    <!-- ============================================================
+         GAME
+    ============================================================ -->
+    <div id="connect4-game">
+
+        <div class="game-info">
+            <div class="player-turn">
+                <span id="current-player">Player 1's Turn</span>
+            </div>
+            <div class="game-status" id="game-status"></div>
+        </div>
+
+        <div class="board-container">
+            <div class="game-board" id="game-board"></div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn btn-primary" onclick="restartConnect4()">↺ Restart Game</button>
+            <button class="btn btn-secondary" onclick="openEditNames()">✎ Edit Names</button>
+            <button class="btn btn-ghost" onclick="saveSessionLogLocally()">Save Log</button>
+            <button class="btn btn-ghost" onclick="downloadSessionLog()">Download Log</button>
+            <button class="btn btn-secondary" onclick="returnToHomepage()">← Back to Menu</button>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         EDIT NAME OVERLAY
+    ============================================================ -->
+    <div id="edit-name-overlay" role="dialog" aria-modal="true" style="display: none; position: fixed; inset: 0; background: rgba(10,10,10,.88); backdrop-filter: blur(8px); align-items: center; justify-content: center; z-index: 200; padding: 24px;">
+        <div class="result-card" style="background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 30px; text-align: center; box-shadow: 0 16px 48px rgba(0,0,0,.65);">
+            <h3 class="result-title" style="font-size: 1.4rem; margin-bottom: 20px; color: var(--accent-gold); font-family: var(--oswald); text-transform: uppercase;">Edit Player Names</h3>
+            <input type="text" id="edit-name-p1" placeholder="Player 1 Name" style="width: 100%; padding: 12px; margin-bottom: 12px; background: rgba(0,0,0,0.5); border: 2px solid var(--border); border-radius: var(--radius); font-family: var(--oswald); font-size: 1.2rem; text-align: center; color: white;" maxlength="12" />
+            <input type="text" id="edit-name-p2" placeholder="Player 2 Name" style="width: 100%; padding: 12px; margin-bottom: 20px; background: rgba(0,0,0,0.5); border: 2px solid var(--border); border-radius: var(--radius); font-family: var(--oswald); font-size: 1.2rem; text-align: center; color: white;" maxlength="12" />
+            <div class="result-actions" style="display: flex; gap: 10px; justify-content: center;">
+                <button class="btn btn-primary" onclick="saveNames()">Save</button>
+                <button class="btn btn-ghost" onclick="closeEditNames()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>Connect 4 &copy; 2026 &mdash; Pirate Games</footer>
+
+    <script>
+        // Game Configuration
+        const ROWS = 6;
+        const COLS = 7;
+        const PLAYER1 = 1;
+        const PLAYER2 = 2;
+
+        // Game State
+        let gameBoard = [];
+        let currentPlayer = PLAYER1;
+        let gameActive = true;
+        let animatingMove = false;
+        let playerNames = { p1: 'PLAYER 1', p2: 'PLAYER 2' };
+        let currentSessionLog = null;
+        let savedLogFileHandle = null;
+
+        function createNewSessionLog() {
+            currentSessionLog = {
+                sessionId: `connect4-${Date.now()}`,
+                startTime: new Date().toISOString(),
+                moves: [],
+                result: null,
+                endTime: null,
+            };
+            saveSessionLog();
+        }
+
+        function saveSessionLog() {
+            if (!currentSessionLog) return;
+            const logs = JSON.parse(localStorage.getItem('connect4Logs') || '[]');
+            const existingIndex = logs.findIndex(log => log.sessionId === currentSessionLog.sessionId);
+            if (existingIndex >= 0) {
+                logs[existingIndex] = currentSessionLog;
+            } else {
+                logs.push(currentSessionLog);
+            }
+            localStorage.setItem('connect4Logs', JSON.stringify(logs));
+        }
+
+        function logMove(col, player) {
+            if (!currentSessionLog) return;
+            currentSessionLog.moves.push({
+                time: new Date().toISOString(),
+                player,
+                column: col + 1,
+            });
+            saveSessionLog();
+        }
+
+        function logResult(result) {
+            if (!currentSessionLog) return;
+            currentSessionLog.result = result;
+            currentSessionLog.endTime = new Date().toISOString();
+            saveSessionLog();
+        }
+
+        function downloadSessionLog() {
+            if (!currentSessionLog) {
+                setStatus('No session log available to download.');
+                return;
+            }
+            const data = JSON.stringify(currentSessionLog, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `connect4-log-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            setStatus('Log downloaded to your local device.');
+        }
+
+        function saveSessionLogLocally() {
+            if (!currentSessionLog) {
+                setStatus('No session log available to save locally.');
+                return;
+            }
+
+            const data = JSON.stringify(currentSessionLog, null, 2);
+            if (!window.showSaveFilePicker) {
+                setStatus('Direct local file save is not supported in this browser. Downloading instead.');
+                downloadSessionLog();
+                return;
+            }
+
+            async function saveFile() {
+                try {
+                    const options = {
+                        types: [
+                            {
+                                description: 'JSON Log File',
+                                accept: {
+                                    'application/json': ['.json'],
+                                },
+                            },
+                        ],
+                        suggestedName: `connect4-log-${new Date().toISOString().replace(/[:.]/g, '-')}.json`,
+                    };
+
+                    if (!savedLogFileHandle) {
+                        savedLogFileHandle = await window.showSaveFilePicker(options);
+                    }
+
+                    const writable = await savedLogFileHandle.createWritable();
+                    await writable.write(data);
+                    await writable.close();
+                    setStatus('Log saved locally.');
+                } catch (error) {
+                    console.error('Local save cancelled or failed:', error);
+                    setStatus('Local save cancelled or failed.');
+                }
+            }
+
+            saveFile();
+        }
+
+        // Initialize the game
+        function initConnect4() {
+            gameBoard = Array(ROWS).fill(null).map(() => Array(COLS).fill(0));
+            currentPlayer = PLAYER1;
+            gameActive = true;
+            animatingMove = false;
+            renderBoard();
+            updatePlayerDisplay();
+            clearStatus();
+            createNewSessionLog();
+        }
+
+        // Return to homepage
+        function returnToHomepage() {
+            window.location.href = '/';
+        }
+
+        // Render the game board
+        function renderBoard() {
+            const boardElement = document.getElementById('game-board');
+            boardElement.innerHTML = '';
+
+            for (let col = 0; col < COLS; col++) {
+                const columnDiv = document.createElement('div');
+                columnDiv.className = 'column';
+                
+                const hoverDiv = document.createElement('div');
+                hoverDiv.className = 'hover-indicator';
+                columnDiv.appendChild(hoverDiv);
+
+                for (let row = 0; row < ROWS; row++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    
+                    const cellValue = gameBoard[row][col];
+                    if (cellValue === PLAYER1) {
+                        const disc = document.createElement('div');
+                        disc.className = 'disc player1';
+                        cell.appendChild(disc);
+                    } else if (cellValue === PLAYER2) {
+                        const disc = document.createElement('div');
+                        disc.className = 'disc player2';
+                        cell.appendChild(disc);
+                    }
+
+                    columnDiv.appendChild(cell);
+                }
+
+                columnDiv.addEventListener('click', () => playMove(col));
+                boardElement.appendChild(columnDiv);
+            }
+        }
+
+        // Play a move
+        function playMove(col) {
+            if (!gameActive || animatingMove) return;
+
+            // Find the lowest available row in the column
+            let row = -1;
+            for (let r = ROWS - 1; r >= 0; r--) {
+                if (gameBoard[r][col] === 0) {
+                    row = r;
+                    break;
+                }
+            }
+
+            // Column is full
+            if (row === -1) {
+                setStatus('Column is full!');
+                return;
+            }
+
+            // Make the move
+            gameBoard[row][col] = currentPlayer;
+            logMove(col, currentPlayer);
+            animatingMove = true;
+
+            // Render board with animation
+            setTimeout(() => {
+                renderBoardWithAnimation(row, col);
+                animatingMove = false;
+
+                // Check for win
+                if (checkWin(row, col, currentPlayer)) {
+                    const winnerName = currentPlayer === PLAYER1 ? playerNames.p1 : playerNames.p2;
+                    gameActive = false;
+                    logResult(`Player ${currentPlayer} Win`);
+                    saveLeaderboard(winnerName);
+                    setStatus(`${winnerName} Wins! 🎉`);
+                    highlightWinningDiscs(row, col, currentPlayer);
+                    return;
+                }
+
+                // Check for draw
+                if (isBoardFull()) {
+                    gameActive = false;
+                    const message = 'It\'s a Draw!';
+                    setStatus(message);
+                    logResult(message);
+                    return;
+                }
+
+                // Switch player
+                currentPlayer = currentPlayer === PLAYER1 ? PLAYER2 : PLAYER1;
+                updatePlayerDisplay();
+                clearStatus();
+            }, 400);
+        }
+
+        // Render board with animation
+        function renderBoardWithAnimation(row, col) {
+            const boardElement = document.getElementById('game-board');
+            const columns = boardElement.querySelectorAll('.column');
+            const column = columns[col];
+            const cells = column.querySelectorAll('.cell');
+            const targetCell = cells[ROWS - 1 - row];
+
+            // Clear the target cell
+            targetCell.innerHTML = '';
+
+            // Create and animate the disc
+            const disc = document.createElement('div');
+            disc.className = `disc ${currentPlayer === PLAYER1 ? 'player1' : 'player2'} falling`;
+            targetCell.appendChild(disc);
+        }
+
+        // Check for winning condition
+        function checkWin(row, col, player) {
+            if (checkDirection(row, col, player, 0, 1)) return true;
+            if (checkDirection(row, col, player, 1, 0)) return true;
+            if (checkDirection(row, col, player, 1, 1)) return true;
+            if (checkDirection(row, col, player, 1, -1)) return true;
+            return false;
+        }
+
+        // Check direction for winning condition
+        function checkDirection(row, col, player, dRow, dCol) {
+            let count = 1;
+
+            let r = row + dRow;
+            let c = col + dCol;
+            while (r >= 0 && r < ROWS && c >= 0 && c < COLS && gameBoard[r][c] === player) {
+                count++;
+                r += dRow;
+                c += dCol;
+            }
+
+            r = row - dRow;
+            c = col - dCol;
+            while (r >= 0 && r < ROWS && c >= 0 && c < COLS && gameBoard[r][c] === player) {
+                count++;
+                r -= dRow;
+                c -= dCol;
+            }
+
+            return count >= 4;
+        }
+
+        // Highlight winning discs
+        function highlightWinningDiscs(row, col, player) {
+            const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
+
+            for (const [dRow, dCol] of directions) {
+                const winningCells = [];
+                winningCells.push([row, col]);
+
+                let r = row + dRow;
+                let c = col + dCol;
+                while (r >= 0 && r < ROWS && c >= 0 && c < COLS && gameBoard[r][c] === player) {
+                    winningCells.push([r, c]);
+                    r += dRow;
+                    c += dCol;
+                }
+
+                r = row - dRow;
+                c = col - dCol;
+                while (r >= 0 && r < ROWS && c >= 0 && c < COLS && gameBoard[r][c] === player) {
+                    winningCells.push([r, c]);
+                    r -= dRow;
+                    c -= dCol;
+                }
+
+                if (winningCells.length >= 4) {
+                    const boardElement = document.getElementById('game-board');
+                    const columns = boardElement.querySelectorAll('.column');
+                    
+                    winningCells.forEach(([r, c]) => {
+                        const column = columns[c];
+                        const cells = column.querySelectorAll('.cell');
+                        const cell = cells[ROWS - 1 - r];
+                        const disc = cell.querySelector('.disc');
+                        if (disc) {
+                            disc.classList.add('winning');
+                        }
+                    });
+                    break;
+                }
+            }
+        }
+
+        // Check if board is full
+        function isBoardFull() {
+            for (let col = 0; col < COLS; col++) {
+                if (gameBoard[0][col] === 0) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // Update player display
+        function updatePlayerDisplay() {
+            const playerElement = document.getElementById('current-player');
+            const playerTurnDiv = playerElement.parentElement;
+            
+            const currentPlayerName = currentPlayer === PLAYER1 ? playerNames.p1 : playerNames.p2;
+            playerElement.textContent = `${currentPlayerName}'s Turn`;
+            
+            playerTurnDiv.classList.remove('player1', 'player2');
+            if (currentPlayer === PLAYER1) {
+                playerTurnDiv.classList.add('player1');
+            } else {
+                playerTurnDiv.classList.add('player2');
+            }
+        }
+
+        function clearStatus() {
+            const statusElement = document.getElementById('game-status');
+            statusElement.textContent = '';
+            statusElement.style.display = 'none';
+        }
+
+        function setStatus(message) {
+            const statusElement = document.getElementById('game-status');
+            statusElement.textContent = message;
+            statusElement.style.display = 'flex';
+        }
+
+        /* ============================================================
+           LEADERBOARD TIMING
+        ============================================================ */
+        function saveLeaderboard(winnerName) {
+            let leaderboard = JSON.parse(localStorage.getItem('connect4_scores')) || [];
+            if (!Array.isArray(leaderboard)) leaderboard = [];
+
+            if (winnerName === 'PLAYER 1' || winnerName === 'PLAYER 2') return;
+
+            const index = leaderboard.findIndex(p => p.name === winnerName);
+            if (index !== -1) {
+                leaderboard[index].score += 1;
+            } else {
+                leaderboard.push({ name: winnerName, score: 1 });
+            }
+
+            localStorage.setItem('connect4_scores', JSON.stringify(leaderboard));
+        }
+
+        /* ============================================================
+           NAME EDITING
+        ============================================================ */
+        function openEditNames() {
+            document.getElementById('edit-name-p1').value = playerNames.p1;
+            document.getElementById('edit-name-p2').value = playerNames.p2;
+            document.getElementById('edit-name-overlay').style.display = 'flex';
+        }
+
+        function closeEditNames() {
+            document.getElementById('edit-name-overlay').style.display = 'none';
+        }
+
+        function saveNames() {
+            const n1 = document.getElementById('edit-name-p1').value.trim().toUpperCase();
+            const n2 = document.getElementById('edit-name-p2').value.trim().toUpperCase();
+            if (n1) playerNames.p1 = n1;
+            if (n2) playerNames.p2 = n2;
+            updatePlayerDisplay();
+            closeEditNames();
+        }
+
+        // Restart game
+        function restartConnect4() {
+            initConnect4();
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            initConnect4();
+        });
+    </script>
+</body>
+</html>

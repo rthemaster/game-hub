@@ -1,0 +1,29 @@
+en:
+  nav:
+    home: "Home"
+    games: "Games"
+    ratings: "Ratings"
+    clans: "Clans"
+    tournaments: "Tournaments"
+    media: "Media"
+    support: "Support"
+  patch_notes:
+    title: "Patch Notes & Media"
+    subtitle: "Dispatches from the crow's nest — every bug squashed, every wave balanced, every cannon reloaded. Stay shipshape, crew."
+    all_updates: "All Updates"
+    hotfixes: "Hotfixes"
+    major: "Major Patches"
+    minor: "Minor Patches"
+    balance: "Balance"
+    fleet_stats: "Fleet Stats"
+    known_issues: "Known Issues"
+    roadmap: "Roadmap"
+  home:
+    hero_title: "Pirate Games"
+    tagline: "Pirate Games is pirate-run: we fly the Jolly Roger for real, not just on the logo—obsessed with sharp design and fair play. We ship bite-sized classics and original voyages you can jump into free, then keep mastering with skill, swagger, and steady updates."
+    play_free: "Play for Free"
+  ratings_page:
+    title: "Ratings"
+    fleet_average: "Fleet average"
+    per_game: "Per game"
+    rate_game: "Rate this game:"

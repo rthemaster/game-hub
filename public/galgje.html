@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galgje – Het Klassieke Woordspel</title>
+  <meta name="description" content="Speel Galgje online met twee spelers op één apparaat. Raad het geheime woord letter voor letter!" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Roboto:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS & RESET — Pirate Theme (matches index.html)
+    ============================================================ */
+    :root {
+      --bg-deep:       #121212;
+      --bg-panel:      #1a1a1a;
+      --bg-panel2:     #222222;
+      --border:        #2a2a2a;
+      --accent-orange: #ff4500;
+      --accent-gold:   #d4af37;
+      --success:       #4ade80;
+      --danger:        #f87171;
+      --text:          #e8e8e8;
+      --text-muted:    #a8a8a8;
+      --mono:          'Space Mono', monospace;
+      --sans:          'Roboto', sans-serif;
+      --oswald:        'Oswald', sans-serif;
+      --radius:        6px;
+      --transition:    .2s ease;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg-deep);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 16px 48px;
+      line-height: 1.5;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    a:hover { color: var(--accent-gold); }
+
+    /* ============================================================
+       TOP NAV BAR
+    ============================================================ */
+    .top-nav {
+      width: 100%;
+      background: linear-gradient(180deg, #0a0a0a 0%, #141414 100%);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 40px;
+    }
+
+    .top-nav .inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 52px;
+      padding: 0 24px;
+    }
+
+    .nav-brand {
+      font-family: var(--oswald);
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .btn-back {
+      font-family: var(--oswald);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 8px 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: border-color var(--transition), color var(--transition), background var(--transition);
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-back:hover {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      background: rgba(212,175,55,.08);
+    }
+
+    /* ============================================================
+       PAGE TITLE
+    ============================================================ */
+    .page-title {
+      font-family: var(--oswald);
+      font-size: clamp(2rem, 6vw, 3rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 6px;
+      background: linear-gradient(180deg, #fff 0%, #c9c9c9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: none;
+    }
+
+    .page-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+    }
+
+    /* ============================================================
+       CARDS / PANELS
+    ============================================================ */
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.45);
+    }
+
+    /* ============================================================
+       SETUP SCREEN
+    ============================================================ */
+    #setup-screen { display: flex; flex-direction: column; gap: 20px; }
+
+    .setup-label {
+      font-family: var(--oswald);
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .setup-input {
+      width: 100%;
+      background: var(--bg-panel2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 1rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      letter-spacing: .12em;
+    }
+
+    .setup-input:focus {
+      border-color: var(--accent-orange);
+      box-shadow: 0 0 0 3px rgba(255,69,0,.2);
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .radio-btn {
+      flex: 1;
+      min-width: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-panel2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      cursor: pointer;
+      font-family: var(--oswald);
+      font-size: .95rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      color: var(--text-muted);
+      transition: all var(--transition);
+      user-select: none;
+      text-transform: uppercase;
+    }
+
+    .radio-btn input { display: none; }
+
+    .radio-btn:hover,
+    .radio-btn.selected {
+      border-color: var(--accent-orange);
+      color: var(--text);
+      background: rgba(255,69,0,.1);
+    }
+
+    .radio-btn.selected {
+      box-shadow: 0 0 0 1px rgba(255,69,0,.4);
+    }
+
+    /* ============================================================
+       BUTTONS
+    ============================================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 28px;
+      border: none;
+      border-radius: var(--radius);
+      font-family: var(--oswald);
+      font-size: .95rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition), filter var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #ff6b2e 0%, var(--accent-orange) 50%, #cc3700 100%);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(255,69,0,.45), 0 4px 12px rgba(0,0,0,.45);
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 22px rgba(255,69,0,.6), 0 6px 18px rgba(0,0,0,.5);
+      filter: brightness(1.08);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      background: rgba(212,175,55,.08);
+    }
+
+    .error-msg {
+      font-size: .82rem;
+      color: var(--danger);
+      min-height: 1.1em;
+      transition: opacity var(--transition);
+    }
+
+    /* ============================================================
+       GAME SCREEN LAYOUT
+    ============================================================ */
+    #game-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      width: 100%;
+      max-width: 820px;
+    }
+
+    #game-screen.active { display: flex; }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      width: 100%;
+    }
+
+    @media (max-width: 600px) {
+      .game-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ============================================================
+       SVG GALLOWS
+    ============================================================ */
+    #gallows-wrapper {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(0,0,0,.35);
+    }
+
+    #gallows-svg {
+      width: 100%;
+      max-width: 240px;
+      height: auto;
+    }
+
+    /* SVG body parts — hidden by default, animated in */
+    #gallows-svg .body-part {
+      opacity: 0;
+      transform-origin: center;
+      transition: opacity .4s ease, transform .4s ease;
+    }
+
+    #gallows-svg .body-part.visible { opacity: 1; }
+
+    #gallows-svg .body-part.pop-in {
+      animation: popIn .4s ease forwards;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(.4); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    /* ============================================================
+       RIGHT SIDE – WORD, INPUT, STATS
+    ============================================================ */
+    .game-right {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Attempts bar */
+    .attempts-bar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: 0 4px 16px rgba(0,0,0,.35);
+    }
+
+    .attempts-label {
+      font-family: var(--oswald);
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .attempts-pips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pip {
+      width: 28px;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--bg-panel2);
+      border: 1px solid var(--border);
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .pip.used { background: var(--danger); border-color: var(--danger); }
+    .pip.left { background: #4ade80; border-color: #4ade80; }
+
+    /* Word display */
+    .word-display {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      min-height: 80px;
+      align-items: center;
+      box-shadow: 0 4px 16px rgba(0,0,0,.35);
+    }
+
+    .letter-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .letter-char {
+      font-family: var(--mono);
+      font-size: clamp(1.2rem, 3vw, 1.9rem);
+      font-weight: 700;
+      color: var(--accent-gold);
+      min-width: 24px;
+      text-align: center;
+      min-height: 1.8rem;
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1), color var(--transition);
+    }
+
+    .letter-char.reveal {
+      animation: letterReveal .4s cubic-bezier(.34,1.56,.64,1) forwards;
+    }
+
+    @keyframes letterReveal {
+      from { transform: scale(0) translateY(-8px); opacity: 0; }
+      to   { transform: scale(1) translateY(0);    opacity: 1; }
+    }
+
+    .letter-line {
+      width: 100%;
+      height: 2px;
+      border-radius: 1px;
+      background: var(--border);
+    }
+
+    .letter-char.visible + .letter-line { background: var(--accent-gold); }
+
+    /* Letter input */
+    .input-area {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: 0 4px 16px rgba(0,0,0,.35);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    #letter-input {
+      flex: 1;
+      background: var(--bg-panel2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      font-family: var(--mono);
+      font-size: 1.3rem;
+      color: var(--text);
+      text-align: center;
+      text-transform: uppercase;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      max-width: 70px;
+    }
+
+    #letter-input:focus {
+      border-color: var(--accent-orange);
+      box-shadow: 0 0 0 3px rgba(255,69,0,.2);
+    }
+
+    #guess-btn {
+      flex: 1;
+      padding: 12px;
+      font-size: .9rem;
+      width: auto;
+    }
+
+    .feedback-msg {
+      margin-top: 10px;
+      font-size: .85rem;
+      min-height: 1.2em;
+      font-weight: 500;
+      text-align: center;
+      transition: all var(--transition);
+    }
+
+    .feedback-msg.correct { color: #4ade80; }
+    .feedback-msg.wrong   { color: var(--danger); }
+    .feedback-msg.info    { color: var(--accent-gold); }
+
+    /* Used letters */
+    .used-letters-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      grid-column: 1 / -1;
+      box-shadow: 0 4px 16px rgba(0,0,0,.35);
+    }
+
+    .used-letters-title {
+      font-family: var(--oswald);
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .letter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 32px;
+    }
+
+    .chip {
+      font-family: var(--mono);
+      font-size: .8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      animation: chipIn .25s ease forwards;
+    }
+
+    @keyframes chipIn {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .chip.correct { background: rgba(74,222,128,.15); color: #4ade80; border: 1px solid rgba(74,222,128,.3); }
+    .chip.wrong   { background: rgba(248,113,113,.15); color: var(--danger); border: 1px solid rgba(248,113,113,.3); }
+
+    /* ============================================================
+       RESULT OVERLAY
+    ============================================================ */
+    #result-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10,10,10,.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 24px;
+    }
+
+    #result-overlay.active { display: flex; }
+
+    .result-card {
+      background: var(--bg-panel);
+      border: 1px solid #3a3a3a;
+      border-radius: var(--radius);
+      padding: 40px 36px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 16px 48px rgba(0,0,0,.65);
+      animation: cardIn .45s cubic-bezier(.34,1.56,.64,1) forwards;
+    }
+
+    @keyframes cardIn {
+      from { transform: scale(.7) translateY(40px); opacity: 0; }
+      to   { transform: scale(1) translateY(0);     opacity: 1; }
+    }
+
+    .result-emoji { font-size: 3.5rem; margin-bottom: 12px; }
+
+    .result-title {
+      font-family: var(--oswald);
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .result-title.win  { color: #4ade80; }
+    .result-title.lose { color: var(--danger); }
+
+    .result-subtitle {
+      font-size: .95rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .result-word {
+      font-family: var(--mono);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      letter-spacing: .12em;
+      margin-bottom: 28px;
+    }
+
+    .result-actions { display: flex; flex-direction: column; gap: 10px; }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    footer {
+      margin-top: 48px;
+      padding: 20px 0;
+      border-top: 1px solid var(--border);
+      width: 100%;
+      max-width: 820px;
+      font-size: .78rem;
+      color: #555;
+      text-align: center;
+      font-family: var(--sans);
+    }
+
+    /* Shake animation for wrong guess */
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%      { transform: translateX(-6px); }
+      40%      { transform: translateX(6px); }
+      60%      { transform: translateX(-4px); }
+      80%      { transform: translateX(4px); }
+    }
+
+    .shake { animation: shake .35s ease; }
+  </style>
+</head>
+
+<body>
+
+  <!-- ============================================================
+       HEADER
+  ============================================================ -->
+  <nav class="top-nav">
+    <div class="inner">
+      <span class="nav-brand">☠ Pirate Games</span>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn btn-secondary" style="font-size: 0.8rem; padding: 6px 12px; height: auto;" onclick="openEditNames()">✎ Namen</button>
+        <a href="/" class="btn-back">← Terug</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========================= EDIT NAME OVERLAY ========================= -->
+  <div id="edit-name-overlay" role="dialog" aria-modal="true" style="display: none; position: fixed; inset: 0; background: rgba(10,10,10,.88); backdrop-filter: blur(8px); align-items: center; justify-content: center; z-index: 2000; padding: 24px;">
+      <div class="card" style="text-align: center; padding: 30px;">
+          <h3 style="font-size: 1.4rem; margin-bottom: 20px; color: var(--accent-gold); font-family: var(--oswald); text-transform: uppercase;">Namen Bewerken</h3>
+          <div class="setup-label">Bedenker van het woord</div>
+          <input type="text" id="edit-name-p1" placeholder="Speler 1" style="width: 100%; padding: 12px; margin-bottom: 12px; background: rgba(0,0,0,0.5); border: 2px solid var(--border); border-radius: var(--radius); font-family: var(--oswald); font-size: 1.2rem; text-align: center; color: white;" maxlength="12" />
+          <div class="setup-label" style="margin-top: 10px;">Rader van het woord</div>
+          <input type="text" id="edit-name-p2" placeholder="Speler 2" style="width: 100%; padding: 12px; margin-bottom: 20px; background: rgba(0,0,0,0.5); border: 2px solid var(--border); border-radius: var(--radius); font-family: var(--oswald); font-size: 1.2rem; text-align: center; color: white;" maxlength="12" />
+          <div style="display: flex; gap: 10px; justify-content: center;">
+              <button class="btn btn-primary" onclick="saveNames()">Opslaan</button>
+              <button class="btn btn-ghost" onclick="closeEditNames()">Annuleren</button>
+          </div>
+      </div>
+  </div>
+
+  <div class="page-title">☠ Galgje</div>
+  <div class="page-subtitle">Het klassieke woordraadspel</div>
+
+  <!-- ============================================================
+       SETUP SCREEN
+  ============================================================ -->
+  <div class="card" id="setup-screen">
+    <div>
+      <div class="setup-label" id="setup-label-p1">🔐 SPELER 1 – Voer het geheime woord in</div>
+      <input
+        id="secret-word-input"
+        class="setup-input"
+        type="password"
+        autocomplete="off"
+        maxlength="24"
+        placeholder="Geheime woord..."
+        spellcheck="false"
+        aria-label="Geheime woord invoer"
+      />
+      <div class="error-msg" id="setup-error" aria-live="polite"></div>
+    </div>
+
+    <div>
+      <div class="setup-label">🎯 Maximum foute pogingen</div>
+      <div class="radio-group" id="max-attempts-group" role="radiogroup" aria-label="Maximum pogingen">
+        <label class="radio-btn" id="lbl-6"><input type="radio" name="attempts" value="6" /> 6</label>
+        <label class="radio-btn selected" id="lbl-8"><input type="radio" name="attempts" value="8" checked /> 8</label>
+        <label class="radio-btn" id="lbl-10"><input type="radio" name="attempts" value="10" /> 10</label>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="start-btn" aria-label="Spel starten">
+      ▶ Spel Starten
+    </button>
+  </div>
+
+  <!-- ============================================================
+       GAME SCREEN
+  ============================================================ -->
+  <div id="game-screen" role="main" aria-label="Speelbord">
+
+    <!-- Top stats row -->
+    <div class="attempts-bar" style="width:100%">
+      <div class="attempts-label">Pogingen</div>
+      <div class="attempts-pips" id="attempts-pips" aria-live="polite" aria-label="Pogingen overzicht"></div>
+    </div>
+
+    <!-- Main grid: gallows + right column -->
+    <div class="game-grid">
+
+      <!-- Gallows SVG -->
+      <div id="gallows-wrapper">
+        <svg id="gallows-svg" viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" aria-label="Galgje tekening" role="img">
+          <!-- Static structure (always visible) -->
+          <!-- Base -->
+          <line x1="20" y1="210" x2="180" y2="210" stroke="#4a5280" stroke-width="5" stroke-linecap="round"/>
+          <!-- Pole -->
+          <line x1="60"  y1="210" x2="60"  y2="20"  stroke="#4a5280" stroke-width="5" stroke-linecap="round"/>
+          <!-- Top beam -->
+          <line x1="60"  y1="20"  x2="140" y2="20"  stroke="#4a5280" stroke-width="5" stroke-linecap="round"/>
+          <!-- Rope -->
+          <line x1="140" y1="20"  x2="140" y2="50"  stroke="#4a5280" stroke-width="3" stroke-linecap="round"/>
+
+          <!-- Body parts — hidden until wrong guesses -->
+          <!-- 1. Head -->
+          <circle id="bp-head" class="body-part" cx="140" cy="68" r="18" stroke="#f06292" stroke-width="3.5" fill="none"/>
+          <!-- 2. Body -->
+          <line   id="bp-body" class="body-part" x1="140" y1="86" x2="140" y2="150" stroke="#f06292" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- 3. Left arm -->
+          <line   id="bp-larm" class="body-part" x1="140" y1="100" x2="112" y2="130" stroke="#f06292" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- 4. Right arm -->
+          <line   id="bp-rarm" class="body-part" x1="140" y1="100" x2="168" y2="130" stroke="#f06292" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- 5. Left leg -->
+          <line   id="bp-lleg" class="body-part" x1="140" y1="150" x2="112" y2="182" stroke="#f06292" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- 6. Right leg -->
+          <line   id="bp-rleg" class="body-part" x1="140" y1="150" x2="168" y2="182" stroke="#f06292" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- 7. Left eye (for 8-attempt mode) -->
+          <circle id="bp-leye" class="body-part" cx="133" cy="64" r="3" fill="#f06292"/>
+          <!-- 8. Right eye -->
+          <circle id="bp-reye" class="body-part" cx="147" cy="64" r="3" fill="#f06292"/>
+          <!-- 10. Mouth (extra for 10-attempt mode) -->
+          <path   id="bp-mouth" class="body-part" d="M133 76 Q140 72 147 76" stroke="#f06292" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <!-- Right column -->
+      <div class="game-right">
+
+        <!-- Word progress -->
+        <div class="word-display" id="word-display" aria-label="Woord voortgang" aria-live="polite"></div>
+
+        <!-- Letter input -->
+        <div class="input-area">
+          <div class="input-row">
+            <input
+              id="letter-input"
+              type="text"
+              maxlength="1"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="A"
+              aria-label="Raad een letter"
+            />
+            <button class="btn btn-primary" id="guess-btn" aria-label="Raad letter">Raad</button>
+          </div>
+          <div class="feedback-msg" id="feedback-msg" aria-live="assertive"></div>
+        </div>
+
+      </div>
+
+      <!-- Used letters – full width -->
+      <div class="used-letters-panel">
+        <div class="used-letters-title">Gebruikte letters</div>
+        <div class="letter-chips" id="letter-chips" aria-label="Gebruikte letters" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <!-- Restart button -->
+    <button class="btn btn-ghost" id="restart-btn" aria-label="Nieuw spel starten" style="margin-top:8px">
+      ↺ Nieuw Spel
+    </button>
+  </div>
+
+  <!-- ============================================================
+       RESULT OVERLAY
+  ============================================================ -->
+  <div id="result-overlay" role="dialog" aria-modal="true" aria-label="Spelresultaat">
+    <div class="result-card">
+      <div class="result-emoji" id="result-emoji"></div>
+      <div class="result-title" id="result-title"></div>
+      <div class="result-subtitle" id="result-subtitle"></div>
+      <div class="result-word"   id="result-word"></div>
+      <div class="result-actions">
+        <button class="btn btn-primary" id="play-again-btn">↺ Opnieuw Spelen</button>
+        <button class="btn btn-ghost"   id="new-word-btn">🔄 Nieuw Woord</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>Galgje &copy; 2026 &mdash; Volledig offline gespeeld &mdash; Pirate Games</footer>
+
+  <script>
+    /* ============================================================
+       GAME STATE
+    ============================================================ */
+    const state = {
+      secretWord:      '',       // Original secret word (uppercase)
+      maxWrong:        8,        // Maximum incorrect guesses allowed
+      wrongCount:      0,        // Current incorrect guess count
+      guessedLetters:  new Set(),// All letters guessed so far
+      correctLetters:  new Set(),// Letters that are in the word
+      isGameOver:      false,
+    };
+
+    let playerNames = { p1: 'SPELER 1', p2: 'SPELER 2' };
+
+    function getPlayerName(p) { return p === 1 ? playerNames.p1 : playerNames.p2; }
+
+    /* ============================================================
+       NAME EDITING & LEADERBOARD
+    ============================================================ */
+    function openEditNames() {
+        document.getElementById('edit-name-p1').value = playerNames.p1;
+        document.getElementById('edit-name-p2').value = playerNames.p2;
+        document.getElementById('edit-name-overlay').style.display = 'flex';
+    }
+
+    function closeEditNames() {
+        document.getElementById('edit-name-overlay').style.display = 'none';
+    }
+
+    function saveNames() {
+        const n1 = document.getElementById('edit-name-p1').value.trim().toUpperCase();
+        const n2 = document.getElementById('edit-name-p2').value.trim().toUpperCase();
+        if (n1) playerNames.p1 = n1;
+        if (n2) playerNames.p2 = n2;
+        
+        document.getElementById('setup-label-p1').textContent = `🔐 ${getPlayerName(1)} – Voer het geheime woord in`;
+        closeEditNames();
+    }
+
+    function saveLeaderboard(winnerName) {
+        if (winnerName === 'SPELER 1' || winnerName === 'SPELER 2') return;
+
+        // Submit to Puma/Rails high score system
+        fetch('/scores', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                score: {
+                    game_key: 'galgje',
+                    player_name: winnerName,
+                    value: 1 // In Galgje, we track number of wins
+                }
+            })
+        })
+        .then(response => response.json())
+        .then(data => console.log('Score saved to Puma:', data))
+        .catch(error => console.error('Error saving score:', error));
+
+        // Backup to local storage
+        let leaderboard = JSON.parse(localStorage.getItem('galgje_scores')) || [];
+        if (!Array.isArray(leaderboard)) leaderboard = [];
+        const index = leaderboard.findIndex(p => p.name === winnerName);
+        if (index !== -1) {
+            leaderboard[index].score += 1;
+        } else {
+            leaderboard.push({ name: winnerName, score: 1 });
+        }
+        localStorage.setItem('galgje_scores', JSON.stringify(leaderboard));
+    }
+
+    /* Maps max-wrong-count to ordered array of SVG body-part IDs */
+    const BODY_PART_MAPS = {
+      6:  ['bp-head', 'bp-body', 'bp-larm', 'bp-rarm', 'bp-lleg', 'bp-rleg'],
+      8:  ['bp-head', 'bp-leye', 'bp-reye', 'bp-body', 'bp-larm', 'bp-rarm', 'bp-lleg', 'bp-rleg'],
+      10: ['bp-head', 'bp-leye', 'bp-reye', 'bp-mouth', 'bp-body', 'bp-larm', 'bp-rarm', 'bp-lleg', 'bp-rleg',
+           /* reuse body as last dramatic part */ 'bp-body'],
+    };
+
+    /* ============================================================
+       DOM REFERENCES
+    ============================================================ */
+    const setupScreen      = document.getElementById('setup-screen');
+    const gameScreen       = document.getElementById('game-screen');
+    const secretWordInput  = document.getElementById('secret-word-input');
+    const setupError       = document.getElementById('setup-error');
+    const startBtn         = document.getElementById('start-btn');
+    const maxAttemptsGroup = document.getElementById('max-attempts-group');
+    const letterInput      = document.getElementById('letter-input');
+    const guessBtn         = document.getElementById('guess-btn');
+    const feedbackMsg      = document.getElementById('feedback-msg');
+    const wordDisplay      = document.getElementById('word-display');
+    const attemptsPips     = document.getElementById('attempts-pips');
+    const letterChips      = document.getElementById('letter-chips');
+    const restartBtn       = document.getElementById('restart-btn');
+    const resultOverlay    = document.getElementById('result-overlay');
+    const resultEmoji      = document.getElementById('result-emoji');
+    const resultTitle      = document.getElementById('result-title');
+    const resultSubtitle   = document.getElementById('result-subtitle');
+    const resultWord       = document.getElementById('result-word');
+    const playAgainBtn     = document.getElementById('play-again-btn');
+    const newWordBtn       = document.getElementById('new-word-btn');
+
+    /* ============================================================
+       SETUP: RADIO BUTTONS
+    ============================================================ */
+    const radioLabels = document.querySelectorAll('.radio-btn');
+    radioLabels.forEach(lbl => {
+      lbl.addEventListener('click', () => {
+        radioLabels.forEach(l => l.classList.remove('selected'));
+        lbl.classList.add('selected');
+      });
+    });
+
+    /** Return currently selected max-attempt count from radio buttons */
+    function getSelectedMaxAttempts() {
+      const checked = document.querySelector('input[name="attempts"]:checked');
+      return checked ? parseInt(checked.value, 10) : 8;
+    }
+
+    /* ============================================================
+       START GAME
+    ============================================================ */
+    startBtn.addEventListener('click', startGame);
+    secretWordInput.addEventListener('keydown', e => { if (e.key === 'Enter') startGame(); });
+
+    function startGame() {
+      const raw = secretWordInput.value.trim();
+
+      // --- Validation ---
+      if (!raw) {
+        showSetupError('Voer een woord in!');
+        return;
+      }
+      if (!/^[a-zA-ZÀ-ÖØ-öø-ÿ]+$/.test(raw)) {
+        showSetupError('Gebruik alleen letters (geen cijfers of tekens).');
+        return;
+      }
+      if (raw.length < 2) {
+        showSetupError('Het woord moet minstens 2 letters hebben.');
+        return;
+      }
+
+      clearSetupError();
+
+      // --- Init state ---
+      state.secretWord     = raw.toUpperCase();
+      state.maxWrong       = getSelectedMaxAttempts();
+      state.wrongCount     = 0;
+      state.guessedLetters = new Set();
+      state.correctLetters = new Set();
+      state.isGameOver     = false;
+
+      // --- Reset all SVG parts ---
+      resetHangman();
+
+      // --- Switch screens ---
+      setupScreen.style.display  = 'none';
+      gameScreen.classList.add('active');
+
+      // --- Build initial display ---
+      updateAttemptsBar();
+      updateWordDisplay();
+      clearUsedLetters();
+      clearFeedback();
+
+      // --- Focus letter input ---
+      letterInput.focus();
+    }
+
+    /* ============================================================
+       GUESS LETTER
+    ============================================================ */
+    guessBtn.addEventListener('click', handleGuess);
+    letterInput.addEventListener('keydown', e => { if (e.key === 'Enter') handleGuess(); });
+
+    /** Only allow single alphabetic character in the input field */
+    letterInput.addEventListener('input', () => {
+      letterInput.value = letterInput.value.replace(/[^a-zA-ZÀ-ÖØ-öø-ÿ]/g, '').slice(0, 1).toUpperCase();
+    });
+
+    /**
+     * checkLetter – checks if a letter is in the secret word.
+     * @param {string} letter – Uppercase letter
+     * @returns {{ inWord: boolean, positions: number[] }}
+     */
+    function checkLetter(letter) {
+      const positions = [];
+      for (let i = 0; i < state.secretWord.length; i++) {
+        if (state.secretWord[i] === letter) positions.push(i);
+      }
+      return { inWord: positions.length > 0, positions };
+    }
+
+    /** Main guess handler */
+    function handleGuess() {
+      if (state.isGameOver) return;
+
+      const letter = letterInput.value.trim().toUpperCase();
+      letterInput.value = '';
+      letterInput.focus();
+
+      // Empty input guard
+      if (!letter || !/^[A-ZÀ-ÖØ-öø-ÿ]/i.test(letter)) {
+        showFeedback('Typ een geldige letter!', 'info');
+        return;
+      }
+
+      // Duplicate guess guard
+      if (state.guessedLetters.has(letter)) {
+        showFeedback(`"${letter}" heb je al geprobeerd!`, 'info');
+        shakeFeedback();
+        return;
+      }
+
+      // Register guess
+      state.guessedLetters.add(letter);
+
+      const { inWord } = checkLetter(letter);
+
+      if (inWord) {
+        // Correct guess
+        state.correctLetters.add(letter);
+        addLetterChip(letter, true);
+        showFeedback(`✓ Goed! "${letter}" zit in het woord.`, 'correct');
+        updateWordDisplay(letter);
+        checkWin();
+      } else {
+        // Wrong guess
+        state.wrongCount++;
+        addLetterChip(letter, false);
+        drawNextBodyPart();
+        showFeedback(`✗ Fout! "${letter}" zit er niet in.`, 'wrong');
+        updateAttemptsBar();
+        checkLoss();
+      }
+    }
+
+    /* ============================================================
+       WIN / LOSE CHECKS
+    ============================================================ */
+
+    /** Check if the player has guessed all letters in the word */
+    function checkWin() {
+      const uniqueLetters = new Set(state.secretWord.split(''));
+      const allGuessed    = [...uniqueLetters].every(l => state.correctLetters.has(l));
+      if (allGuessed) endGame(true);
+    }
+
+    /** Check if max wrong guesses has been reached */
+    function checkLoss() {
+      if (state.wrongCount >= state.maxWrong) endGame(false);
+    }
+
+    /** Show the result overlay */
+    function endGame(won) {
+      state.isGameOver = true;
+      letterInput.disabled = true;
+      guessBtn.disabled    = true;
+
+      if (won) {
+        resultEmoji.textContent    = '🎉';
+        resultTitle.textContent    = 'Gewonnen!';
+        resultTitle.className      = 'result-title win';
+        resultSubtitle.textContent = `Gefeliciteerd ${getPlayerName(2)}, je hebt het woord geraden!`;
+        saveLeaderboard(getPlayerName(2));
+      } else {
+        // Reveal entire word on loss
+        revealFullWord();
+        resultEmoji.textContent    = '💀';
+        resultTitle.textContent    = 'Verloren!';
+        resultTitle.className      = 'result-title lose';
+        resultSubtitle.textContent = `${getPlayerName(2)} overleefde het niet! 1 Punt voor ${getPlayerName(1)}. Het woord was:`;
+        saveLeaderboard(getPlayerName(1));
+      }
+
+      resultWord.textContent = state.secretWord;
+      resultOverlay.classList.add('active');
+    }
+
+    /* ============================================================
+       DISPLAY UPDATES
+    ============================================================ */
+
+    /**
+     * updateWordDisplay – renders the word as underscores and revealed letters.
+     * @param {string|null} newLetter – if provided, only that letter gets the reveal animation
+     */
+    function updateWordDisplay(newLetter = null) {
+      wordDisplay.innerHTML = '';
+      for (const char of state.secretWord) {
+        const box  = document.createElement('div');
+        box.className = 'letter-box';
+
+        const span = document.createElement('span');
+        span.className = 'letter-char';
+
+        const line = document.createElement('div');
+        line.className = 'letter-line';
+
+        if (state.correctLetters.has(char)) {
+          span.textContent = char;
+          span.classList.add('visible');
+          if (char === newLetter) span.classList.add('reveal');
+        } else {
+          span.textContent = '\u00A0'; // NBSP placeholder
+        }
+
+        box.appendChild(span);
+        box.appendChild(line);
+        wordDisplay.appendChild(box);
+      }
+    }
+
+    /** Reveal all letters (called on loss) */
+    function revealFullWord() {
+      state.secretWord.split('').forEach(l => state.correctLetters.add(l));
+      updateWordDisplay();
+    }
+
+    /** Render the attempts pip-bar */
+    function updateAttemptsBar() {
+      attemptsPips.innerHTML = '';
+      for (let i = 0; i < state.maxWrong; i++) {
+        const pip = document.createElement('div');
+        pip.classList.add('pip');
+        pip.classList.add(i < state.wrongCount ? 'used' : 'left');
+        attemptsPips.appendChild(pip);
+      }
+    }
+
+    /** Add a letter chip to the used-letters panel */
+    function addLetterChip(letter, correct) {
+      const chip = document.createElement('span');
+      chip.className   = `chip ${correct ? 'correct' : 'wrong'}`;
+      chip.textContent  = letter;
+      chip.setAttribute('aria-label', `${letter} – ${correct ? 'goed' : 'fout'}`);
+      letterChips.appendChild(chip);
+    }
+
+    function clearUsedLetters() { letterChips.innerHTML = ''; }
+
+    /* ============================================================
+       HANGMAN SVG DRAWING
+    ============================================================ */
+
+    /** Hide all body parts */
+    function resetHangman() {
+      document.querySelectorAll('.body-part').forEach(el => {
+        el.classList.remove('visible', 'pop-in');
+      });
+    }
+
+    /** Reveal the next body part in sequence for the current maxWrong setting */
+    function drawNextBodyPart() {
+      const parts = BODY_PART_MAPS[state.maxWrong] || BODY_PART_MAPS[8];
+      const idx   = state.wrongCount - 1; // wrongCount was just incremented
+      if (idx < 0 || idx >= parts.length) return;
+
+      const partId = parts[idx];
+      const el     = document.getElementById(partId);
+      if (!el) return;
+
+      // Remove animation class so it can re-trigger if same part used
+      el.classList.remove('pop-in');
+      // Trigger reflow to restart animation
+      void el.offsetWidth;
+      el.classList.add('visible', 'pop-in');
+    }
+
+    /* ============================================================
+       FEEDBACK HELPERS
+    ============================================================ */
+
+    function showFeedback(msg, type) {
+      feedbackMsg.textContent = msg;
+      feedbackMsg.className   = `feedback-msg ${type}`;
+    }
+
+    function clearFeedback() {
+      feedbackMsg.textContent = '';
+      feedbackMsg.className   = 'feedback-msg';
+    }
+
+    function shakeFeedback() {
+      feedbackMsg.classList.remove('shake');
+      void feedbackMsg.offsetWidth;
+      feedbackMsg.classList.add('shake');
+    }
+
+    function showSetupError(msg) { setupError.textContent = msg; }
+    function clearSetupError()   { setupError.textContent = ''; }
+
+    /* ============================================================
+       RESTART BUTTONS
+    ============================================================ */
+
+    /** "Opnieuw spelen" – same word, full reset */
+    playAgainBtn.addEventListener('click', () => {
+      const sameWord = state.secretWord;
+      closeResult();
+      resetGameWithWord(sameWord);
+    });
+
+    /** "Nieuw woord" – go back to setup screen */
+    newWordBtn.addEventListener('click', () => {
+      closeResult();
+      goToSetup();
+    });
+
+    /** In-game restart button always goes back to setup */
+    restartBtn.addEventListener('click', () => {
+      if (resultOverlay.classList.contains('active')) closeResult();
+      goToSetup();
+    });
+
+    function closeResult() {
+      resultOverlay.classList.remove('active');
+    }
+
+    function goToSetup() {
+      gameScreen.classList.remove('active');
+      setupScreen.style.display = '';
+      secretWordInput.value = '';
+      letterInput.disabled  = false;
+      guessBtn.disabled     = false;
+      secretWordInput.focus();
+    }
+
+    /** Reset game keeping the same word */
+
+    function resetGameWithWord(word) {
+      state.secretWord     = word;
+      state.wrongCount     = 0;
+      state.guessedLetters = new Set();
+      state.correctLetters = new Set();
+      state.isGameOver     = false;
+
+      letterInput.disabled = false;
+      guessBtn.disabled    = false;
+
+      resetHangman();
+      updateAttemptsBar();
+      updateWordDisplay();
+      clearUsedLetters();
+      clearFeedback();
+      letterInput.focus();
+    }
+
+    /* ============================================================
+       KEYBOARD SHORTCUTS
+    ============================================================ */
+    document.addEventListener('keydown', e => {
+      // Allow Escape to close result overlay
+      if (e.key === 'Escape' && resultOverlay.classList.contains('active')) {
+        closeResult();
+        goToSetup();
+      }
+      // Auto-focus letter input when typing letters during game, if not already focused
+      if (
+        gameScreen.classList.contains('active') &&
+        !state.isGameOver &&
+        document.activeElement !== letterInput &&
+        /^[a-zA-ZÀ-ÖØ-öø-ÿ]$/.test(e.key)
+      ) {
+        letterInput.focus();
+      }
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,29 @@
+nl:
+  nav:
+    home: "Home"
+    games: "Spellen"
+    ratings: "Beoordelingen"
+    clans: "Clans"
+    tournaments: "Toernooien"
+    media: "Media"
+    support: "Ondersteuning"
+  patch_notes:
+    title: "Patch Notes & Media"
+    subtitle: "Berichten uit de kraaiennest — elke bug geplet, elke golf in evenwicht, elk kanon herladen. Blijf zeewaardig, bemanning."
+    all_updates: "Alle Updates"
+    hotfixes: "Hotfixes"
+    major: "Grote Updates"
+    minor: "Kleine Updates"
+    balance: "Balans"
+    fleet_stats: "Vloot Statistieken"
+    known_issues: "Bekende Problemen"
+    roadmap: "Wegkaart"
+  home:
+    hero_title: "Pirate Games"
+    tagline: "Pirate Games wordt door piraten gerund: we voeren de Jolly Roger echt, niet alleen op het logo—geobsedeerd door scherp design en eerlijk spel. We leveren hapklare klassiekers en originele reizen waar je gratis in kunt springen, en die je kunt blijven beheersen met vaardigheid, branie en gestage updates."
+    play_free: "Speel Gratis"
+  ratings_page:
+    title: "Beoordelingen"
+    fleet_average: "Vloot Gemiddelde"
+    per_game: "Per Spel"
+    rate_game: "Beoordeel dit spel:"

@@ -1,0 +1,43 @@
+<%- content_for :title, "Dashboard | #{current_setting.site_name}" -%>
+<%- content_for :page_header, 'Captain’s Dashboard' -%>
+
+<div class="dashboard-grid">
+  <section class="glass-card stats-grid">
+    <article class="stat-card">
+      <h3>Active Users</h3>
+      <p><%= User.count %></p>
+    </article>
+
+    <article class="stat-card">
+      <h3>Site Settings</h3>
+      <p><%= current_setting.site_name.present? ? 'Configured' : 'Pending' %></p>
+    </article>
+  </section>
+
+  <section class="glass-panel overview-panel">
+    <div class="panel-heading">
+      <h3>Activity Overview</h3>
+      <span>Latest pirate updates</span>
+    </div>
+    <ul class="overview-list">
+      <li>
+        <span>Settings page:</span>
+        <strong><%= current_setting.site_name %></strong>
+      </li>
+      <li>
+        <span>Captain’s note:</span>
+        <strong>Keep the fleet sharp and the deck clean.</strong>
+      </li>
+    </ul>
+  </section>
+
+  <section class="glass-panel callout-panel">
+    <div class="panel-heading">
+      <h3>Fleet Commands</h3>
+      <span>Quick access</span>
+    </div>
+    <div class="panel-actions">
+      <%= link_to 'Edit Settings', edit_settings_path, class: 'button button-secondary' %>
+    </div>
+  </section>
+</div>

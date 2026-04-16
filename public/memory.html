@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Midnight Memory - Premium Multi-Player Game</title>
+    <meta name="description"
+        content="A premium Midnight Blue themed memory game with multiplayer support and smooth animations.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #121212;
+            --bg-panel: #1a1a1a;
+            --accent-orange: #ff4500;
+            --accent-gold: #d4af37;
+            --text: #e8e8e8;
+            --text-muted: #a8a8a8;
+            --border: #333333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg-deep);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: linear-gradient(to right, var(--accent-orange), var(--accent-gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-weight: 300;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        /* Setup Controls */
+        .controls {
+            background: var(--bg-panel);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        label {
+            font-weight: 400;
+            color: var(--text-muted);
+        }
+
+        select,
+        button {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.8rem 1.2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        option {
+            background: var(--bg-deep);
+            color: var(--text);
+        }
+
+        select:hover,
+        button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--accent-orange);
+            box-shadow: 0 0 15px rgba(255, 69, 0, 0.3);
+            transform: translateY(-2px);
+        }
+
+        button.reset-btn {
+            background: var(--bg-panel);
+            font-weight: 600;
+            border-color: var(--accent-orange);
+        }
+
+        /* Scoreboard */
+        .scoreboard {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .player-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            min-width: 120px;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .player-card.active {
+            border-color: var(--accent-orange);
+            box-shadow: 0 0 20px rgba(255, 69, 0, 0.4);
+            transform: scale(1.05);
+            background: rgba(255, 69, 0, 0.05);
+        }
+
+        .player-card.active::after {
+            content: 'TURNING';
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            color: var(--accent-orange);
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+
+        .player-name {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.2rem;
+        }
+
+        .player-score {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        /* Game Board */
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            max-width: 600px;
+            width: 100%;
+            perspective: 1000px;
+        }
+
+        .tile {
+            aspect-ratio: 1;
+            position: relative;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tile:hover {
+            transform: scale(1.02);
+        }
+
+        .tile.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .tile-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            font-size: 2.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+        }
+
+        .tile-front {
+            background: var(--bg-deep);
+            background-image: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.05) 0%, transparent 100%);
+            transform: rotateY(0deg);
+        }
+
+        .tile-front::before {
+            content: '?';
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .tile:hover .tile-front {
+            border-color: var(--accent-orange);
+            box-shadow: 0 0 15px rgba(255, 69, 0, 0.3);
+        }
+
+        .tile-back {
+            background: rgba(255, 255, 255, 0.9);
+            transform: rotateY(180deg);
+        }
+
+        .tile.matched {
+            animation: matchPulse 0.5s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes matchPulse {
+            0% {
+                transform: rotateY(180deg) scale(1);
+            }
+
+            50% {
+                transform: rotateY(180deg) scale(1.1);
+                box-shadow: 0 0 30px var(--accent-orange);
+            }
+
+            100% {
+                transform: rotateY(180deg) scale(1);
+                opacity: 0.7;
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Animations for messages */
+        #game-msg {
+            margin-top: 2rem;
+            font-size: 1.2rem;
+            font-weight: 300;
+            color: var(--accent-orange);
+            min-height: 1.5rem;
+            text-align: center;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: auto;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-logo {
+            width: 24px;
+            height: 24px;
+            fill: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 500px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .game-board {
+                gap: 10px;
+            }
+
+            .tile-face {
+                font-size: 1.8rem;
+            }
+
+            .controls {
+                flex-direction: column;
+                width: 100%;
+                gap: 1rem;
+            }
+
+            select,
+            button {
+                width: 100%;
+            }
+        }
+
+        /* Victory modal */
+        #victory-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .victory-content {
+            background: var(--bg-panel);
+            padding: 3rem;
+            border-radius: 30px;
+            border: 2px solid var(--accent-orange);
+            text-align: center;
+            box-shadow: 0 0 50px rgba(255, 69, 0, 0.3);
+            max-width: 90%;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header style="display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 600px; margin-bottom: 2rem;">
+        <div style="text-align: left;">
+            <h1>PIRATEN MEMORY</h1>
+            <div class="subtitle">ZOEK DE SCHAT</div>
+        </div>
+        <div style="display: flex; gap: 10px;">
+           <button style="border: 1px solid var(--accent-orange); padding: 0.8rem 1.2rem; border-radius: 12px; background: rgba(255, 69, 0, 0.1); color: white; cursor: pointer;" onclick="openEditNames()">✎ Namen</button>
+           <a href="/" style="text-decoration: none; color: var(--accent-orange); border: 1px solid var(--accent-orange); padding: 0.8rem 1.2rem; border-radius: 12px; background: rgba(255, 255, 255, 0.05); transition: all 0.3s ease; display: inline-block;">TERUG</a>
+        </div>
+    </header>
+
+    <!-- ========================= EDIT NAME OVERLAY ========================= -->
+    <div id="edit-name-overlay" role="dialog" aria-modal="true" style="display: none; position: fixed; inset: 0; background: rgba(10,10,10,.88); backdrop-filter: blur(8px); align-items: center; justify-content: center; z-index: 2000; padding: 24px;">
+        <div class="victory-content" style="padding: 30px; text-align: center; max-width: 400px; width: 100%;">
+            <h3 style="font-size: 1.4rem; margin-bottom: 20px; color: var(--accent-gold); font-family: 'Oswald', sans-serif; text-transform: uppercase;">Namen Bewerken</h3>
+            <input type="text" id="edit-n1" placeholder="Speler 1" style="width: 100%; padding: 12px; margin-bottom: 12px; background: rgba(0,0,0,0.5); border: 1px solid var(--border); border-radius: 8px; color: white;" maxlength="12" />
+            <input type="text" id="edit-n2" placeholder="Speler 2" style="width: 100%; padding: 12px; margin-bottom: 12px; background: rgba(0,0,0,0.5); border: 1px solid var(--border); border-radius: 8px; color: white;" maxlength="12" />
+            <input type="text" id="edit-n3" placeholder="Speler 3" style="width: 100%; padding: 12px; margin-bottom: 12px; background: rgba(0,0,0,0.5); border: 1px solid var(--border); border-radius: 8px; color: white;" maxlength="12" />
+            <input type="text" id="edit-n4" placeholder="Speler 4" style="width: 100%; padding: 12px; margin-bottom: 20px; background: rgba(0,0,0,0.5); border: 1px solid var(--border); border-radius: 8px; color: white;" maxlength="12" />
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button onclick="saveNames()" style="background: var(--accent-orange); color: white; border: none;">Opslaan</button>
+                <button onclick="closeEditNames()">Annuleren</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="input-group">
+            <label for="player-count">PLAYERS: </label>
+            <select id="player-count">
+                <option value="1">1 Player</option>
+                <option value="2">2 Players</option>
+                <option value="3">3 Players</option>
+                <option value="4">4 Players</option>
+            </select>
+        </div>
+        <button id="start-btn" class="reset-btn">START NEW GAME</button>
+        <button id="reset-btn">REFRESH TILES</button>
+    </div>
+
+    <div class="scoreboard" id="scoreboard">
+        <!-- Players will be injected here -->
+    </div>
+
+    <div class="game-board" id="game-board">
+        <!-- Tiles will be injected here -->
+    </div>
+
+    <div id="game-msg">Select players and start!</div>
+
+    <div id="victory-overlay">
+        <div class="victory-content">
+            <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">VICTORY</h2>
+            <p id="winner-text" style="font-size: 1.2rem; margin-bottom: 2rem;"></p>
+            <button onclick="closeVictory()">PLAY AGAIN</button>
+        </div>
+    </div>
+
+    <footer id="footer">
+        <svg class="footer-logo" viewBox="0 0 640 512" xmlns="http://www.w3.org/2000/svg">
+            <path
+                d="M448 224c0-70.7-57.3-128-128-128S192 153.3 192 224c0 44.8 23 84.1 57.6 107c-31 29.5-69 57.5-113.6 84.1c-13.4 8-17.7 25.4-9.7 38.8c8 13.4 25.4 17.7 38.8 9.7c39.6-23.6 74.4-48.4 105.3-74.8h64c30.9 26.4 65.7 51.2 105.3 74.8c13.4 8 30.8 3.7 38.8-9.7c8-13.4 3.7-30.8-9.7-38.8c-44.6-26.6-82.6-54.6-113.6-84.1c34.6-22.9 57.6-62.2 57.6-107z" />
+            <circle cx="256" cy="208" r="32" fill="white" />
+            <circle cx="384" cy="208" r="32" fill="white" />
+            <path d="M320 312c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z" fill="white" />
+        </svg>
+        &copy; a pirate development
+    </footer>
+
+    <script>
+        const emojis = ['🌌', '⭐', '🌙', '🚀', '🪐', '☄️', '🛸', '🛰️'];
+        let boardEmojis = [];
+        let flippedTiles = [];
+        let matchedPairs = 0;
+        let players = [];
+        let currentPlayerIndex = 0;
+        let isProcessing = false;
+
+        const boardElement = document.getElementById('game-board');
+        const scoreboardElement = document.getElementById('scoreboard');
+        const playerCountSelect = document.getElementById('player-count');
+        const startBtn = document.getElementById('start-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const gameMsg = document.getElementById('game-msg');
+        const victoryOverlay = document.getElementById('victory-overlay');
+        const winnerText = document.getElementById('winner-text');
+
+        let globalNames = ['SPELER 1', 'SPELER 2', 'SPELER 3', 'SPELER 4'];
+
+        function openEditNames() {
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`edit-n${i+1}`).value = globalNames[i];
+            }
+            document.getElementById('edit-name-overlay').style.display = 'flex';
+        }
+
+        function closeEditNames() {
+            document.getElementById('edit-name-overlay').style.display = 'none';
+        }
+
+        function saveNames() {
+            for (let i = 0; i < 4; i++) {
+                const val = document.getElementById(`edit-n${i+1}`).value.trim().toUpperCase();
+                if (val) globalNames[i] = val;
+            }
+            initGame(); // Re-init game to immediately reflect names
+            closeEditNames();
+        }
+
+        function saveLeaderboard(winnerName) {
+            let leaderboard = JSON.parse(localStorage.getItem('memory_scores')) || [];
+            if (!Array.isArray(leaderboard)) leaderboard = [];
+
+            if (winnerName.startsWith('SPELER')) return; // Ignore defaults
+
+            const index = leaderboard.findIndex(p => p.name === winnerName);
+            if (index !== -1) {
+                leaderboard[index].score += 1;
+            } else {
+                leaderboard.push({ name: winnerName, score: 1 });
+            }
+
+            localStorage.setItem('memory_scores', JSON.stringify(leaderboard));
+        }
+
+        function initGame() {
+            const count = parseInt(playerCountSelect.value);
+            players = [];
+            for (let i = 0; i < count; i++) {
+                players.push({ id: i + 1, name: globalNames[i], score: 0 });
+            }
+            currentPlayerIndex = 0;
+            resetBoard();
+            updateScoreboard();
+            gameMsg.textContent = `${players[currentPlayerIndex].name} is aan de beurt. Zoek een paar!`;
+        }
+
+        function resetBoard() {
+            boardElement.innerHTML = '';
+            boardEmojis = [...emojis, ...emojis];
+            shuffle(boardEmojis);
+            matchedPairs = 0;
+            flippedTiles = [];
+            isProcessing = false;
+
+            boardEmojis.forEach((emoji, index) => {
+                const tile = document.createElement('div');
+                tile.className = 'tile';
+                tile.dataset.emoji = emoji;
+                tile.dataset.index = index;
+
+                tile.innerHTML = `
+                    <div class="tile-face tile-front"></div>
+                    <div class="tile-face tile-back">${emoji}</div>
+                `;
+
+                tile.addEventListener('click', () => handleTileClick(tile));
+                boardElement.appendChild(tile);
+            });
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function handleTileClick(tile) {
+            if (isProcessing || tile.classList.contains('flipped') || tile.classList.contains('matched')) return;
+
+            tile.classList.add('flipped');
+            flippedTiles.push(tile);
+
+            if (flippedTiles.length === 2) {
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            isProcessing = true;
+            const [tile1, tile2] = flippedTiles;
+            const match = tile1.dataset.emoji === tile2.dataset.emoji;
+
+            if (match) {
+                setTimeout(() => {
+                    tile1.classList.add('matched');
+                    tile2.classList.add('matched');
+                    players[currentPlayerIndex].score++;
+                    matchedPairs++;
+                    updateScoreboard();
+                    flippedTiles = [];
+                    isProcessing = false;
+
+                    if (matchedPairs === emojis.length) {
+                        endGame();
+                    } else {
+                        gameMsg.textContent = `Match! ${players[currentPlayerIndex].name} mag nog een keer!`;
+                    }
+                }, 600);
+            } else {
+                setTimeout(() => {
+                    tile1.classList.remove('flipped');
+                    tile2.classList.remove('flipped');
+                    flippedTiles = [];
+                    isProcessing = false;
+
+                    // Switch turn
+                    currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+                    updateScoreboard();
+                    gameMsg.textContent = `Geen match. ${players[currentPlayerIndex].name} is aan de beurt.`;
+                }, 1000);
+            }
+        }
+
+        function updateScoreboard() {
+            scoreboardElement.innerHTML = '';
+            players.forEach((player, index) => {
+                const card = document.createElement('div');
+                card.className = `player-card ${index === currentPlayerIndex ? 'active' : ''}`;
+                card.innerHTML = `
+                    <div class="player-name">${player.name}</div>
+                    <div class="player-score">${player.score}</div>
+                `;
+                scoreboardElement.appendChild(card);
+            });
+        }
+
+        function endGame() {
+            let maxScore = -1;
+            let winners = [];
+
+            players.forEach(p => {
+                if (p.score > maxScore) {
+                    maxScore = p.score;
+                    winners = [p.name];
+                } else if (p.score === maxScore) {
+                    winners.push(p.name);
+                }
+            });
+
+            winnerText.textContent = winners.length > 1
+                ? `Gelijkspel tussen ${winners.join(' en ')} met ${maxScore} punten!`
+                : `${winners[0]} wint met ${maxScore} punten!`;
+
+            if (winners.length === 1) {
+                saveLeaderboard(winners[0]);
+            }
+
+            victoryOverlay.style.display = 'flex';
+        }
+
+        function closeVictory() {
+            victoryOverlay.style.display = 'none';
+            initGame();
+        }
+
+        startBtn.addEventListener('click', initGame);
+        resetBtn.addEventListener('click', () => {
+            // Re-shuffle current setup without resetting scores
+            resetBoard();
+            gameMsg.textContent = "Board reshuffled! Keep playing.";
+        });
+
+        // Initialize on load
+        initGame();
+    </script>
+</body>
+
+</html>

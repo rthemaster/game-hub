@@ -1,0 +1,48 @@
+<%- content_for :title, "Games | #{current_setting.site_name}" -%>
+<%- content_for :page_header, 'Game Fleet' -%>
+
+<section class="page-panel">
+  <div class="panel-header">
+    <div>
+      <h2>Games Collection</h2>
+      <p>Manage the static HTML games stored in the public folder.</p>
+    </div>
+    <%= link_to 'Add New Game', new_game_path, class: 'button button-primary' %>
+  </div>
+
+  <% if notice %>
+    <div class="flash-notice"><%= notice %></div>
+  <% end %>
+
+  <% if @games.any? %>
+    <div class="games-grid">
+      <% @games.each do |game| %>
+        <article class="game-card">
+          <div class="game-card-top">
+            <div class="game-avatar"><span><%= game.name.first %></span></div>
+            <div>
+              <h3><%= game.name %></h3>
+              <p><%= game.description.truncate(110) %></p>
+            </div>
+          </div>
+
+          <div class="game-card-meta">
+            <% display_url = game.url.start_with?('/') ? game.url : "/#{game.url}" %>
+            <span class="game-path"><%= display_url %></span>
+            <div class="game-actions">
+              <%= link_to 'Open', display_url, target: '_blank', rel: 'noreferrer', class: 'button button-alt' %>
+              <%= link_to 'Edit', edit_game_path(game), class: 'button button-secondary' %>
+              <%= button_to 'Delete', game_path(game), method: :delete, data: { confirm: 'Delete this game?' }, class: 'button button-danger' %>
+            </div>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="empty-state">
+      <h3>No games in the fleet yet.</h3>
+      <p>Add your first static HTML game and it will appear here.</p>
+      <%= link_to 'Add Game', new_game_path, class: 'button button-primary' %>
+    </div>
+  <% end %>
+</section>

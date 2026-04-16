@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pirate Games — Landing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+  <style>
+    :root {
+      --bg-deep: #121212;
+      --bg-panel: #1a1a1a;
+      --accent-orange: #ff4500;
+      --accent-gold: #d4af37;
+      --text: #e8e8e8;
+      --text-muted: #a8a8a8;
+      --ribbon-red: #6b0f0f;
+      --ribbon-red-deep: #3d0808;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Roboto", sans-serif;
+      background: var(--bg-deep);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--accent-gold);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .leaderboard {
+      margin: 16px 0;
+      background: var(--bg-panel);
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 16px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .leaderboard-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px solid #444;
+      font-size: 0.9rem;
+    }
+
+    .leaderboard-item:last-child {
+      border-bottom: none;
+    }
+
+    .leaderboard-rank {
+      font-weight: bold;
+      color: var(--accent-gold);
+      width: 20px;
+    }
+
+    .leaderboard-name {
+      flex: 1;
+      margin-left: 8px;
+    }
+
+    .leaderboard-score {
+      color: var(--accent-orange);
+      font-weight: bold;
+    }
+
+    /* Nav Styles */
+    .top-nav { background: linear-gradient(180deg, #0a0a0a 0%, #141414 100%); border-bottom: 1px solid #2a2a2a; font-size: 13px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+    .top-nav .inner { display: flex; align-items: center; justify-content: flex-start; min-height: 48px; gap: 24px; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 28px; list-style: none; margin: 0; padding: 0; font-family: "Oswald", sans-serif; }
+    .nav-links a { color: var(--text-muted); }
+    .nav-links a:hover { color: var(--accent-gold); }
+    .nav-links a.nav-current { color: var(--accent-gold); }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      min-height: 420px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 64px 24px 80px;
+      background:
+        linear-gradient(180deg, rgba(18, 18, 18, 0.4) 0%, rgba(18, 18, 18, 0.92) 100%),
+        url("https://via.placeholder.com/1920x600/1a1a1a/444444?text=Battlefield") center / cover no-repeat;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+    }
+
+    .hero-logo {
+      font-family: "Oswald", sans-serif;
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 0 0 12px;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.8), 0 0 40px rgba(212, 175, 55, 0.15);
+      background: linear-gradient(180deg, #fff 0%, #c9c9c9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-tagline {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin: 0 0 28px;
+      max-width: 540px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .btn-play {
+      display: none !important;
+      pointer-events: none;
+      visibility: hidden;
+      font-family: "Oswald", sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 16px 48px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      background: linear-gradient(180deg, #ff6b2e 0%, var(--accent-orange) 50%, #cc3700 100%);
+      color: #fff;
+      box-shadow:
+        0 0 15px rgba(255, 69, 0, 0.5),
+        0 4px 16px rgba(0, 0, 0, 0.5);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-play:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow:
+        0 0 28px rgba(255, 69, 0, 0.65),
+        0 8px 24px rgba(0, 0, 0, 0.55);
+      filter: brightness(1.08);
+    }
+
+    .btn-play:active {
+      transform: translateY(0) scale(0.99);
+    }
+
+    /* Feature row */
+    .feature-row {
+      padding: 0 0 48px;
+      margin-top: -32px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .feature-row .grid {
+      display: flex;
+      justify-content: center;
+    }
+
+    .feature-row .banner-slider {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .banner-slider {
+      border-radius: 6px;
+      overflow: hidden;
+      min-height: 240px;
+      background: var(--bg-panel);
+      border: 1px solid #2a2a2a;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+
+    .banner-slider img {
+      width: 100%;
+      height: 100%;
+      min-height: 240px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .banner-slider--zeeslag {
+      background-color: #0a1018;
+      background-image: url("/images/zeeslag-bg.png");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      min-height: 280px;
+    }
+
+    .banner-slider--zeeslag .overlay {
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.88) 100%);
+    }
+
+    .banner-slider .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.82) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 28px 24px;
+      text-align: center;
+    }
+
+    .banner-slider .overlay-inner {
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .banner-slider h2 {
+      font-family: "Oswald", sans-serif;
+      font-size: 1.75rem;
+      margin: 0;
+      text-transform: uppercase;
+    }
+
+    .banner-slider p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      max-width: 520px;
+      line-height: 1.55;
+    }
+
+    .banner-slider p.lead {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .btn-zeeslag {
+      margin-top: 6px;
+      align-self: center;
+      font-family: "Oswald", sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 12px 28px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      background: linear-gradient(180deg, #ff6b2e 0%, var(--accent-orange) 50%, #cc3700 100%);
+      color: #fff;
+      box-shadow:
+        0 0 12px rgba(255, 69, 0, 0.45),
+        0 4px 12px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-zeeslag:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 0 22px rgba(255, 69, 0, 0.6),
+        0 6px 18px rgba(0, 0, 0, 0.5);
+      filter: brightness(1.08);
+    }
+
+    .btn-zeeslag:active {
+      transform: translateY(0);
+    }
+
+    /* News */
+    .news-section {
+      padding: 32px 0 56px;
+    }
+
+    .section-title {
+      font-family: "Oswald", sans-serif;
+      font-size: 1.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 0 0 24px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--accent-orange);
+      display: inline-block;
+    }
+
+    .news-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 900px) {
+      .news-layout {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+      }
+    }
+
+    .featured-card {
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--bg-panel);
+      border: 1px solid #2a2a2a;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+      min-height: 480px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .featured-card .img-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 280px;
+    }
+
+    .featured-card .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .featured-card--galgje .img-wrap img {
+      object-position: center 12%;
+    }
+
+    .featured-card .img-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    .featured-card .img-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 1;
+      padding: 24px;
+    }
+
+    .featured-card .img-caption h3 {
+      font-family: "Oswald", sans-serif;
+      font-size: 1.5rem;
+      margin: 0 0 8px;
+      text-transform: uppercase;
+    }
+
+    .featured-card .img-caption time,
+    .featured-card .img-caption .game-meta {
+      font-size: 0.8rem;
+      color: var(--accent-gold);
+    }
+
+    .featured-card .body {
+      padding: 20px 24px 24px;
+    }
+
+    .featured-card .body p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .news-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 0;
+      min-width: 0;
+      height: 100%;
+    }
+
+    .news-list-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 16px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    @media (max-width: 900px) {
+      .news-list {
+        height: auto;
+      }
+
+      .news-list-grid {
+        flex: none;
+        grid-template-rows: auto;
+      }
+
+      .news-item {
+        height: auto;
+        min-height: 140px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .news-list-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+      }
+    }
+
+    .news-item {
+      display: flex;
+      gap: 14px;
+      min-height: 0;
+      height: 100%;
+      background: var(--bg-panel);
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.2s ease;
+    }
+
+    .news-item:hover {
+      border-color: #3a3a3a;
+    }
+
+    .news-item .thumb {
+      position: relative;
+      width: 120px;
+      flex-shrink: 0;
+      min-height: 100px;
+      align-self: stretch;
+    }
+
+    .news-item .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .news-item .thumb::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+      pointer-events: none;
+    }
+
+    .news-item .meta {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px 12px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .news-item .meta h4 {
+      font-family: "Oswald", sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.25;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .news-item .meta time,
+    .news-item .meta .game-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .news-item .meta .game-blurb {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.4;
+      font-weight: 400;
+      text-transform: none;
+      letter-spacing: 0.01em;
+    }
+
+    /* Special offers — red ribbon */
+    .offers-wrap {
+      position: relative;
+      padding: 56px 0 64px;
+      margin-top: 8px;
+    }
+
+    .offers-ribbon {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background:
+        repeating-linear-gradient(
+          -12deg,
+          transparent,
+          transparent 8px,
+          rgba(0, 0, 0, 0.06) 8px,
+          rgba(0, 0, 0, 0.06) 16px
+        ),
+        linear-gradient(165deg, var(--ribbon-red-deep) 0%, var(--ribbon-red) 35%, #8b1515 70%, var(--ribbon-red-deep) 100%);
+    }
+
+    .offers-ribbon::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 24px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 24' preserveAspectRatio='none'%3E%3Cpath fill='%23121212' d='M0 24V8c200 20 400-20 600 0s400 20 600 0v16z'/%3E%3C/svg%3E")
+        center top / 100% 100% no-repeat;
+    }
+
+    .offers-ribbon::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 24px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 24' preserveAspectRatio='none'%3E%3Cpath fill='%230a0a0a' d='M0 0v16c200-20 400 20 600 0s400-20 600 0V0z'/%3E%3C/svg%3E")
+        center bottom / 100% 100% no-repeat;
+    }
+
+    .offers-wrap .container {
+      position: relative;
+      z-index: 1;
+    }
+
+    .offers-title {
+      font-family: "Oswald", sans-serif;
+      font-size: 1.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      text-align: center;
+      margin: 0 0 32px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .offers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .offers-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .offer-card {
+      background: linear-gradient(180deg, #1e1e1e 0%, #141414 100%);
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .offer-card .visual {
+      position: relative;
+      height: 140px;
+    }
+
+    .offer-card .visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .offer-card .visual::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+    }
+
+    .offer-card .content {
+      padding: 16px 18px 18px;
+    }
+
+    .offer-card h4 {
+      font-family: "Oswald", sans-serif;
+      font-size: 1rem;
+      margin: 0 0 8px;
+      text-transform: uppercase;
+    }
+
+    .offer-card p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .offer-card .countdown {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #333;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-orange);
+      letter-spacing: 0.05em;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: #0a0a0a;
+      border-top: 1px solid #222;
+      padding: 40px 0 32px;
+    }
+
+    .footer-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .footer-logo {
+      font-family: "Oswald", sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #666;
+    }
+
+    .footer-legal {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      list-style: none;
+      margin: 0 0 20px;
+      padding: 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .footer-legal a:hover {
+      color: var(--text);
+    }
+
+    .footer-copy {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #555;
+      margin: 0;
+    }
+
+    /* Connect 4 Game Styles */
+    #connect4-game {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 28px;
+      padding: 40px 24px;
+      background: var(--bg-deep);
+      min-height: 100vh;
+      width: 100%;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+      overflow-y: auto;
+    }
+
+    #connect4-game.show {
+      display: flex;
+    }
+
+    .game-title {
+      font-family: "Oswald", sans-serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.8), 0 0 40px rgba(212, 175, 55, 0.15);
+      margin: 0;
+      text-align: center;
+    }
+
+    .game-info {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .player-turn {
+      font-family: "Oswald", sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 14px 24px;
+      border-radius: 4px;
+      background: var(--bg-panel);
+      color: var(--text);
+      border: 2px solid #2a2a2a;
+      text-align: center;
+      text-shadow: none;
+      min-width: auto;
+      transition: border-color 0.2s ease;
+    }
+
+    .player-turn.player1 {
+      border-color: #ff4444;
+      color: #ff6666;
+    }
+
+    .player-turn.player2 {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    .game-status {
+      font-family: "Roboto", sans-serif;
+      font-size: 0.9rem;
+      padding: 10px 20px;
+      border-radius: 4px;
+      background: var(--bg-panel);
+      color: var(--accent-orange);
+      border: 1px solid #2a2a2a;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .board-container {
+      position: relative;
+      display: inline-block;
+      background: var(--bg-panel);
+      border-radius: 6px;
+      border: 1px solid #2a2a2a;
+      padding: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(6, 1fr);
+      gap: 8px;
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+    }
+
+    .column {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 8px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .column:hover {
+      opacity: 0.9;
+    }
+
+    .hover-indicator {
+      position: absolute;
+      top: -32px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 56px;
+      height: 24px;
+      background: rgba(255, 69, 0, 0.3);
+      border-radius: 50%;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+    }
+
+    .column:hover .hover-indicator {
+      opacity: 1;
+    }
+
+    .cell {
+      width: 56px;
+      height: 56px;
+      background: var(--bg-deep);
+      border-radius: 50%;
+      border: 2px solid #2a2a2a;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.2s;
+    }
+
+    .cell:hover {
+      transform: scale(1.05);
+      border-color: #3a3a3a;
+    }
+
+    .disc {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      position: relative;
+    }
+
+    .disc.player1 {
+      background: radial-gradient(circle at 30% 30%, #ff6b2e, var(--accent-orange));
+      box-shadow: inset -2px -2px 5px rgba(0, 0, 0, 0.5), 0 0 12px rgba(255, 69, 0, 0.5);
+    }
+
+    .disc.player2 {
+      background: radial-gradient(circle at 30% 30%, #ffd84d, var(--accent-gold));
+      box-shadow: inset -2px -2px 5px rgba(0, 0, 0, 0.3), 0 0 12px rgba(212, 175, 55, 0.5);
+    }
+
+    .disc.falling {
+      animation: drop 0.4s ease-in;
+    }
+
+    .disc.winning {
+      animation: pulse 0.6s ease-in-out infinite;
+    }
+
+    @keyframes drop {
+      0% {
+        transform: translateY(-400px);
+        opacity: 0;
+      }
+      50% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        box-shadow: inset -2px -2px 5px rgba(0, 0, 0, 0.5), 0 0 15px rgba(255, 69, 0, 0.6);
+      }
+      50% {
+        box-shadow: inset -2px -2px 5px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 69, 0, 0.9);
+      }
+    }
+
+    .empty {
+      background: var(--bg-deep);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 28px;
+      margin-bottom: 40px;
+      padding: 20px;
+    }
+
+    .btn-primary {
+      font-family: "Oswald", sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 14px 32px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      background: linear-gradient(180deg, #ff6b2e 0%, var(--accent-orange) 50%, #cc3700 100%);
+      color: #fff;
+      box-shadow:
+        0 0 12px rgba(255, 69, 0, 0.45),
+        0 4px 12px rgba(0, 0, 0, 0.45);
+      display: inline-block;
+      min-width: 150px;
+      text-align: center;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 0 22px rgba(255, 69, 0, 0.6),
+        0 6px 18px rgba(0, 0, 0, 0.5);
+      filter: brightness(1.08);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      font-family: "Oswald", sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 14px 32px;
+      border: 2px solid var(--accent-gold);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      background: rgba(212, 175, 55, 0.15);
+      color: var(--accent-gold);
+      display: inline-block;
+      min-width: 150px;
+      text-align: center;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(212, 175, 55, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.5);
+    }
+
+    .btn-secondary:active {
+      transform: translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .game-title {
+        font-size: clamp(1.5rem, 4vw, 2rem);
+      }
+
+      .cell {
+        width: 48px;
+        height: 48px;
+      }
+
+      .game-board {
+        gap: 6px;
+      }
+
+      .player-turn {
+        font-size: 0.85rem;
+        padding: 10px 16px;
+      }
+
+      .game-status {
+        font-size: 0.85rem;
+      }
+
+      .btn-primary, .btn-secondary {
+        padding: 10px 20px;
+        font-size: 0.85rem;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .cell {
+        width: 40px;
+        height: 40px;
+      }
+
+      .game-board {
+        gap: 4px;
+      }
+
+      .game-title {
+        font-size: 1.3rem;
+      }
+
+      .player-turn {
+        font-size: 0.75rem;
+        padding: 8px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <%= render 'shared/navbar' %>
+
+  <section class="hero" aria-label="Hero">
+    <div class="hero-content">
+      <h1 class="hero-logo"><%= t('home.hero_title') %></h1>
+      <p class="hero-tagline"><%= t('home.tagline') %></p>
+      <button type="button" class="btn-play" hidden disabled><%= t('home.play_free') %></button>
+    </div>
+  </section>
+
+  <section class="feature-row" aria-label="Highlights">
+    <div class="container grid">
+      <div class="banner-slider banner-slider--zeeslag">
+        <div class="overlay">
+          <div class="overlay-inner">
+            <h2>Zeeslag</h2>
+            <p class="lead">
+              Our signature naval battle game: outthink your opponent on the open sea.
+            </p>
+            <p>
+              Zeeslag is a classic grid-based duel—secretly deploy your fleet, then call shots to find and sink enemy ships. Short rounds, tense bluffing, and instant rematches make it perfect for quick sessions with friends or ranked ladder play.
+            </p>
+            <a href="/zeeslag.html" class="btn-zeeslag" style="display: inline-block; text-decoration: none; text-align: center;">Play Zeeslag</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="news-section" aria-labelledby="games-heading">
+    <div class="container">
+      <h2 id="games-heading" class="section-title">More Games</h2>
+      <div class="news-layout">
+        <article class="featured-card featured-card--galgje">
+          <div class="img-wrap">
+            <img src="/images/galgje-pirate.png" alt="Galgje pirate illustration" width="1024" height="1024" />
+            <div class="img-caption">
+              <h3>☠ Galgje</h3>
+              <span class="game-meta">Featured title · Word puzzle</span>
+            </div>
+          </div>
+          <div class="body">
+            <p>
+              Galgje is our take on the classic hangman game: guess the hidden word one letter at a time before the gallows are complete. Play quick solo rounds, challenge friends in private duels, or join daily themed word pools (nautical slang, port names, and more). Hints and difficulty tiers keep it friendly for newcomers and brutal for logophiles.
+            </p>
+            <div style="margin-top: 16px;">
+              <a href="/galgje.html" class="btn-primary" style="padding: 10px 24px; font-size: 0.9rem;">Play Galgje</a>
+            </div>
+          </div>
+        </article>
+        <div class="news-list">
+          <div class="news-list-grid">
+            <a href="/woord-zoeker.html" class="news-item">
+              <div class="thumb">
+                <img src="/images/woordzoeker-pirate.png" alt="Woordzoeker pirate map illustration" width="612" height="612" />
+              </div>
+              <div class="meta">
+                <h4>🗺 Woordzoeker</h4>
+                <span class="game-meta">Puzzle · Hidden-word grids</span>
+                <p class="game-blurb">
+                  Find every word on the list inside a sea of letters—horizontal, vertical, or diagonal, depending on the mode you pick. Themed packs (nautical slang, port names, ship parts), optional hints, and daily timed boards make it easy to play one round or chase a high score.
+                </p>
+              </div>
+            </a>
+            <a href="/dammen.html" class="news-item">
+              <div class="thumb">
+                <img src="/images/dammen-thumb.png" alt="Dammen" width="120" height="100" />
+              </div>
+              <div class="meta">
+                <h4>⚔ Dammen</h4>
+                <span class="game-meta">Board game · Strategy</span>
+                <p class="game-blurb">
+                  A classic game of checkers with a pirate twist. Outsmart your opponents, capture their pieces, and claim your victory on the high seas. Plunder the enemy's pieces and become the ultimate captain.
+                </p>
+              </div>
+            </a>
+            <a href="/memory.html" class="news-item">
+              <div class="thumb">
+                <img src="/images/memory-thumb.png" alt="Memory" width="120" height="100" />
+              </div>
+              <div class="meta">
+                <h4>🔮 Memory</h4>
+                <span class="game-meta">Puzzle · Card matching</span>
+                <p class="game-blurb">
+                  Test your wits and uncover matching pairs in this nautical-themed memory game. Flip cards featuring pirate treasure, ships, and sea monsters. A classic test of memory!
+                </p>
+              </div>
+            </a>
+            <a href="/connect4.html" class="news-item">
+              <div class="thumb">
+                <img src="/images/connect4-thumb.png" alt="Connect 4 game preview" width="120" height="100" />
+              </div>
+              <div class="meta">
+                <h4>⚓ Connect 4</h4>
+                <span class="game-meta">Strategy · Two-player classic</span>
+                <p class="game-blurb">Drop your discs and outsmart your opponent in this pirate-themed connect four challenge. Align four in a row to claim the victory!</p>
+              </div>
+            </a>
+            <a href="/schaken.html" class="news-item">
+              <div class="thumb">
+                <img src="/images/pirate_chess.png" alt="Pirate Chess" style="width: 100%; height: 100%; object-fit: cover; border: 1px solid #2a2a2a;">
+              </div>
+              <div class="meta">
+                <h4>♞ Schaken</h4>
+                <span class="game-meta">Strategy · Board game</span>
+                <p class="game-blurb">Command your pirate fleet on an 8x8 battlefield. Outsmart the enemy captain in a classic game of Chess.</p>
+              </div>
+            </a>
+            <a href="/tictactoe.html" class="news-item">
+              <div class="thumb">
+                <div style="width: 100%; height: 100%; background: #1a1a1a; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; border: 1px solid #2a2a2a;">☠️</div>
+              </div>
+              <div class="meta">
+                <h4>☠ Boter-Kaas-en-Eieren</h4>
+                <span class="game-meta">Strategy · Tic Tac Toe</span>
+                <p class="game-blurb">Captain vs Sailor — a pirate-themed Tic Tac Toe duel. Claim three in a row to conquer the board!</p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="offers-wrap" aria-labelledby="offers-heading">
+    <div class="offers-ribbon" aria-hidden="true"></div>
+    <div class="container">
+      <h2 id="offers-heading" class="offers-title">Leaderboards</h2>
+      <div class="offers-grid">
+        <article class="offer-card">
+          <div class="content">
+            <h4>Zeeslag Leaderboard</h4>
+            <div id="zeeslag-leaderboard" class="leaderboard">
+              <!-- Scores will be loaded here -->
+            </div>
+          </div>
+        </article>
+        <article class="offer-card">
+          <div class="content">
+            <h4>Galgje Leaderboard</h4>
+            <div id="galgje-leaderboard" class="leaderboard">
+              <!-- Scores will be loaded here -->
+            </div>
+          </div>
+        </article>
+        <article class="offer-card">
+          <div class="content">
+            <h4>Woordzoeker Leaderboard</h4>
+            <div id="woordzoeker-leaderboard" class="leaderboard">
+              <!-- Scores will be loaded here -->
+            </div>
+          </div>
+        </article>
+        <article class="offer-card">
+          <div class="content">
+            <h4>Dammen Leaderboard</h4>
+            <div id="dammen-leaderboard" class="leaderboard">
+              <!-- Scores will be loaded here -->
+            </div>
+          </div>
+        </article>
+        <article class="offer-card">
+          <div class="content">
+            <h4>Memory Leaderboard</h4>
+            <div id="memory-leaderboard" class="leaderboard">
+              <!-- Scores will be loaded here -->
+            </div>
+          </div>
+        </article>
+        <article class="offer-card">
+          <div class="content">
+            <h4>Connect 4 Leaderboard</h4>
+            <div id="connect4-leaderboard" class="leaderboard">
+              <!-- Scores will be loaded here -->
+            </div>
+          </div>
+        </article>
+        <article class="offer-card">
+          <div class="content">
+            <h4>Tic Tac Toe Leaderboard</h4>
+            <div id="tictactoe-leaderboard" class="leaderboard">
+              <!-- Scores will be loaded here -->
+            </div>
+          </div>
+        </article>
+        <article class="offer-card">
+          <div class="content">
+            <h4>Schaken Leaderboard</h4>
+            <div id="schaken-leaderboard" class="leaderboard">
+              <!-- Scores will be loaded here -->
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+      </div>
+      <ul class="footer-legal">
+        <li><a href="/terms">Terms of Service</a></li>
+        <li><a href="/privacy">Privacy Policy</a></li>
+        <li><a href="/eula">EULA</a></li>
+        <li><a href="/cookies">Cookie Settings</a></li>
+        <li><a href="/contact">Contact</a></li>
+      </ul>
+      <p class="footer-copy">© 2026 Pirate Games. All rights reserved—this ship, our marks, and the loot on these pages be ours; no plunderin' the goods without leave. Fair winds.</p>
+    </div>
+  </footer>
+
+  <div id="connect4-game">
+    <h1 class="game-title">Connect 4</h1>
+    
+    <div class="game-info">
+      <div class="player-turn">
+        <span id="current-player">Player 1's Turn</span>
+      </div>
+      <div class="game-status" id="game-status"></div>
+    </div>
+    
+    <div class="board-container">
+      <div class="game-board" id="game-board"></div>
+    </div>
+    
+    <div class="button-group">
+      <button class="btn-primary" onclick="restartConnect4()">Restart Game</button>
+      <button class="btn-secondary" onclick="returnToHomepage()">Return to Homepage</button>
+    </div>
+  </div>
+
+  <script>
+    // Leaderboard configuration
+    const games = {
+      zeeslag: 'zeeslag_scores',
+      galgje: 'galgje_scores',
+      woordzoeker: 'woordzoeker_scores',
+      dammen: 'dammen_scores',
+      memory: 'memory_scores',
+      connect4: 'connect4_scores',
+      tictactoe: 'tictactoe_scores',
+      schaken: 'schaken_scores'
+    };
+
+    // Load leaderboards on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      Object.keys(games).forEach(game => {
+        loadLeaderboard(game);
+      });
+    });
+
+    function loadLeaderboard(game) {
+      const container = document.getElementById(`${game}-leaderboard`);
+      container.innerHTML = '<p style="font-size: 0.8rem; color: var(--text-muted);">Scanning the horizon...</p>';
+      
+      fetch(`/scores?game_key=${game}`)
+        .then(response => response.json())
+        .then(topScores => {
+          container.innerHTML = '';
+          
+          if (topScores.length === 0) {
+            container.innerHTML = '<p>No scores yet!</p>';
+            return;
+          }
+          
+          topScores.forEach((entry, index) => {
+            const item = document.createElement('div');
+            item.className = 'leaderboard-item';
+            item.innerHTML = `
+              <span class="leaderboard-rank">#${index + 1}</span>
+              <span class="leaderboard-name">${entry.player_name}</span>
+              <span class="leaderboard-score">${entry.value.toLocaleString()}</span>
+            `;
+            container.appendChild(item);
+          });
+        })
+        .catch(error => {
+          console.error('Error loading leaderboard:', error);
+          container.innerHTML = '<p>Sea is too rough to load scores.</p>';
+        });
+    }
+
+    // Helper to submit a score to the server
+    function submitScore(game, playerName, score) {
+      const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+      
+      return fetch('/scores', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': token
+        },
+        body: JSON.stringify({
+          score: {
+            game_key: game,
+            player_name: playerName,
+            value: score
+          }
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        console.log('Score submitted:', data);
+        loadLeaderboard(game); // Refresh values
+        return data;
+      })
+      .catch(error => console.error('Error submitting score:', error));
+    }
+  </script>
+
+  <script>
+    // Game Configuration
+    const ROWS = 6;
+    const COLS = 7;
+    const PLAYER1 = 1;
+    const PLAYER2 = 2;
+
+    // Game State
+    let gameBoard = [];
+    let currentPlayer = PLAYER1;
+    let gameActive = true;
+    let animatingMove = false;
+
+    // Initialize the game
+    function initConnect4() {
+      gameBoard = Array(ROWS).fill(null).map(() => Array(COLS).fill(0));
+      currentPlayer = PLAYER1;
+      gameActive = true;
+      animatingMove = false;
+      renderBoard();
+      updatePlayerDisplay();
+      clearStatus();
+    }
+
+    // Start Connect 4 (called from Cutlass & Compass button)
+    function startConnect4() {
+      document.getElementById('connect4-game').classList.add('show');
+      initConnect4();
+    }
+
+    // Back to menu
+    function returnToHomepage() {
+      document.getElementById('connect4-game').classList.remove('show');
+      gameActive = false;
+      // Scroll to top
+      window.scrollTo(0, 0);
+    }
+
+    // Render the game board
+    function renderBoard() {
+      const boardElement = document.getElementById('game-board');
+      boardElement.innerHTML = '';
+
+      for (let col = 0; col < COLS; col++) {
+        const columnDiv = document.createElement('div');
+        columnDiv.className = 'column';
+        
+        const hoverDiv = document.createElement('div');
+        hoverDiv.className = 'hover-indicator';
+        columnDiv.appendChild(hoverDiv);
+
+        for (let row = 0; row < ROWS; row++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          
+          const cellValue = gameBoard[row][col];
+          if (cellValue === PLAYER1) {
+            const disc = document.createElement('div');
+            disc.className = 'disc player1';
+            cell.appendChild(disc);
+          } else if (cellValue === PLAYER2) {
+            const disc = document.createElement('div');
+            disc.className = 'disc player2';
+            cell.appendChild(disc);
+          }
+
+          columnDiv.appendChild(cell);
+        }
+
+        columnDiv.addEventListener('click', () => playMove(col));
+        boardElement.appendChild(columnDiv);
+      }
+    }
+
+    // Play a move
+    function playMove(col) {
+      if (!gameActive || animatingMove) return;
+
+      // Find the lowest available row in the column
+      let row = -1;
+      for (let r = ROWS - 1; r >= 0; r--) {
+        if (gameBoard[r][col] === 0) {
+          row = r;
+          break;
+        }
+      }
+
+      // Column is full
+      if (row === -1) {
+        setStatus('Column is full!');
+        return;
+      }
+
+      // Make the move
+      gameBoard[row][col] = currentPlayer;
+      animatingMove = true;
+
+      // Render board with animation
+      setTimeout(() => {
+        renderBoardWithAnimation(row, col);
+        animatingMove = false;
+
+        // Check for win
+        if (checkWin(row, col, currentPlayer)) {
+          gameActive = false;
+          highlightWinningDiscs(row, col, currentPlayer);
+          setStatus(`Player ${currentPlayer} Wins! 🎉`);
+          
+          setTimeout(() => {
+            const winnerName = prompt(`Player ${currentPlayer} Wins! Enter your name for the high sea leaderboard:`, `Player ${currentPlayer}`);
+            if (winnerName) {
+              submitScore('connect4', winnerName, 100); // 100 points for a victory
+            }
+          }, 600);
+          return;
+        }
+
+        // Check for draw
+        if (isBoardFull()) {
+          gameActive = false;
+          setStatus('It\'s a Draw!');
+          return;
+        }
+
+        // Switch player
+        currentPlayer = currentPlayer === PLAYER1 ? PLAYER2 : PLAYER1;
+        updatePlayerDisplay();
+        clearStatus();
+      }, 400);
+    }
+
+    // Render board with animation
+    function renderBoardWithAnimation(row, col) {
+      const boardElement = document.getElementById('game-board');
+      const columns = boardElement.querySelectorAll('.column');
+      const column = columns[col];
+      const cells = column.querySelectorAll('.cell');
+      const targetCell = cells[ROWS - 1 - row];
+
+      // Clear the target cell
+      targetCell.innerHTML = '';
+
+      // Create and animate the disc
+      const disc = document.createElement('div');
+      disc.className = `disc ${currentPlayer === PLAYER1 ? 'player1' : 'player2'} falling`;
+      targetCell.appendChild(disc);
+    }
+
+    // Check for winning condition
+    function checkWin(row, col, player) {
+      // Horizontal
+      if (checkDirection(row, col, player, 0, 1)) return true;
+
+      // Vertical
+      if (checkDirection(row, col, player, 1, 0)) return true;
+
+      // Diagonal (top-left to bottom-right)
+      if (checkDirection(row, col, player, 1, 1)) return true;
+
+      // Diagonal (top-right to bottom-left)
+      if (checkDirection(row, col, player, 1, -1)) return true;
+
+      return false;
+    }
+
+    // Check direction for winning condition
+    function checkDirection(row, col, player, dRow, dCol) {
+      let count = 1; // Count the current cell
+
+      // Check in positive direction
+      let r = row + dRow;
+      let c = col + dCol;
+      while (r >= 0 && r < ROWS && c >= 0 && c < COLS && gameBoard[r][c] === player) {
+        count++;
+        r += dRow;
+        c += dCol;
+      }
+
+      // Check in negative direction
+      r = row - dRow;
+      c = col - dCol;
+      while (r >= 0 && r < ROWS && c >= 0 && c < COLS && gameBoard[r][c] === player) {
+        count++;
+        r -= dRow;
+        c -= dCol;
+      }
+
+      return count >= 4;
+    }
+
+    // Highlight winning discs
+    function highlightWinningDiscs(row, col, player) {
+      const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
+
+      for (const [dRow, dCol] of directions) {
+        const winningCells = [];
+        winningCells.push([row, col]);
+
+        // Check positive direction
+        let r = row + dRow;
+        let c = col + dCol;
+        while (r >= 0 && r < ROWS && c >= 0 && c < COLS && gameBoard[r][c] === player) {
+          winningCells.push([r, c]);
+          r += dRow;
+          c += dCol;
+        }
+
+        // Check negative direction
+        r = row - dRow;
+        c = col - dCol;
+        while (r >= 0 && r < ROWS && c >= 0 && c < COLS && gameBoard[r][c] === player) {
+          winningCells.push([r, c]);
+          r -= dRow;
+          c -= dCol;
+        }
+
+        // If we found 4 in a row, highlight them
+        if (winningCells.length >= 4) {
+          const boardElement = document.getElementById('game-board');
+          const columns = boardElement.querySelectorAll('.column');
+          
+          winningCells.forEach(([r, c]) => {
+            const column = columns[c];
+            const cells = column.querySelectorAll('.cell');
+            const cell = cells[ROWS - 1 - r];
+            const disc = cell.querySelector('.disc');
+            if (disc) {
+              disc.classList.add('winning');
+            }
+          });
+          break;
+        }
+      }
+    }
+
+    // Check if board is full
+    function isBoardFull() {
+      for (let col = 0; col < COLS; col++) {
+        if (gameBoard[0][col] === 0) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    // Update player display
+    function updatePlayerDisplay() {
+      const playerElement = document.getElementById('current-player');
+      const playerTurnDiv = playerElement.parentElement;
+      
+      playerTurnDiv.classList.remove('player1', 'player2');
+      
+      if (currentPlayer === PLAYER1) {
+        playerElement.textContent = 'Player 1\'s Turn';
+        playerTurnDiv.classList.add('player1');
+      } else {
+        playerElement.textContent = 'Player 2\'s Turn';
+        playerTurnDiv.classList.add('player2');
+      }
+    }
+
+    // Set status message
+    function setStatus(message) {
+      document.getElementById('game-status').textContent = message;
+    }
+
+    // Clear status message
+    function clearStatus() {
+      document.getElementById('game-status').textContent = '';
+    }
+
+    // Restart game
+    function restartConnect4() {
+      initConnect4();
+    }
+  </script>
+</body>
+</html>

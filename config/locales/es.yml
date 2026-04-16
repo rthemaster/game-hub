@@ -1,0 +1,29 @@
+es:
+  nav:
+    home: "Inicio"
+    games: "Juegos"
+    ratings: "Calificaciones"
+    clans: "Clanes"
+    tournaments: "Torneos"
+    media: "Media"
+    support: "Soporte"
+  patch_notes:
+    title: "Notas del Parche y Media"
+    subtitle: "Despachos desde el nido de cuervos: cada error aplastado, cada ola equilibrada, cada cañón recargado. Manténganse en forma, tripulación."
+    all_updates: "Todas las Actualizaciones"
+    hotfixes: "Correcciones rápidas"
+    major: "Parches Mayores"
+    minor: "Parches Menores"
+    balance: "Equilibrio"
+    fleet_stats: "Estadísticas de la Flota"
+    known_issues: "Problemas Conocidos"
+    roadmap: "Hoja de Ruta"
+  home:
+    hero_title: "Juegos Piratas"
+    tagline: "Pirate Games es dirigido por piratas: enarbolamos la Jolly Roger de verdad, no solo en el logo; obsesionados con el diseño nítido y el juego limpio. Ofrecemos clásicos de tamaño reducido y viajes originales en los que puedes saltar gratis, y luego seguir dominando con habilidad, arrogancia y actualizaciones constantes."
+    play_free: "Juega Gratis"
+  ratings_page:
+    title: "Calificaciones"
+    fleet_average: "Promedio de la Flota"
+    per_game: "Por Juego"
+    rate_game: "Califica este juego:"

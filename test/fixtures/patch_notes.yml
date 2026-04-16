@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  version: MyString
+  note_type: MyString
+  headline: MyString
+  release_date: 2026-04-14
+
+two:
+  version: MyString
+  note_type: MyString
+  headline: MyString
+  release_date: 2026-04-14

@@ -1,0 +1,39 @@
+<%- content_for :title, "Settings | #{current_setting.site_name}" -%>
+<%- content_for :page_header, 'Site Settings' -%>
+
+<section class="form-panel">
+  <div class="panel-header">
+    <div>
+      <h2>Site branding</h2>
+      <p>Update the visible site name and description shown in the admin panel.</p>
+    </div>
+  </div>
+
+  <%= form_with model: @setting, url: settings_path, method: :patch, class: 'settings-form' do |form| %>
+    <% if @setting.errors.any? %>
+      <div class="form-errors">
+        <h4>Fix the issues below:</h4>
+        <ul>
+          <% @setting.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <label>
+      <span>Site Name</span>
+      <%= form.text_field :site_name, placeholder: 'Blackwater Game Hub', required: true %>
+    </label>
+
+    <label>
+      <span>Description</span>
+      <%= form.text_area :description, placeholder: 'Command the pirate admin deck for all games.', rows: 4, required: true %>
+    </label>
+
+    <div class="form-actions">
+      <%= link_to 'Cancel', dashboard_path, class: 'button button-outline' %>
+      <%= form.submit 'Save Settings', class: 'button button-primary' %>
+    </div>
+  <% end %>
+</section>

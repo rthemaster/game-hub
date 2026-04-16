@@ -1,0 +1,97 @@
+<style>
+  .top-nav-container {
+    background: linear-gradient(180deg, #0a0a0a 0%, #141414 100%);
+    border-bottom: 1px solid #222;
+    position: sticky;
+    top: 0;
+    z-index: 9999;
+  }
+  
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 24px;
+    background: rgba(0,0,0,0.5);
+    border-bottom: 1px solid #1a1a1a;
+  }
+
+  .lang-switcher {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.75rem;
+  }
+
+  .management-link {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent-gold);
+    text-decoration: none;
+    padding: 4px 10px;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+
+  .management-link:hover {
+    background: var(--accent-gold);
+    color: #000;
+  }
+
+  .lang-link { color: #666; text-decoration: none; display: flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 3px; }
+  .lang-link:hover { color: var(--accent-gold); background: rgba(255,255,255,0.05); }
+  .lang-link.active { color: #fff; background: var(--accent-orange); font-weight: 700; }
+
+  .top-nav { min-height: 52px; display: flex; align-items: center; }
+  .nav-links { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; font-family: 'Oswald', sans-serif; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .nav-links a { color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a.nav-current { color: var(--accent-gold); }
+</style>
+
+<div class="top-nav-container">
+  <!-- Top Utility Bar: Languages & Login -->
+  <div class="top-bar">
+    <div class="lang-switcher">
+      <span style="color: #444; text-transform: uppercase; letter-spacing: 0.05em; margin-right: 4px;">Language:</span>
+      <%= link_to url_for(params.to_unsafe_h.merge(locale: :en)), class: "lang-link #{'active' if I18n.locale == :en}" do %>
+        🇬🇧 EN
+      <% end %>
+      <%= link_to url_for(params.to_unsafe_h.merge(locale: :nl)), class: "lang-link #{'active' if I18n.locale == :nl}" do %>
+        🇳🇱 NL
+      <% end %>
+      <%= link_to url_for(params.to_unsafe_h.merge(locale: :es)), class: "lang-link #{'active' if I18n.locale == :es}" do %>
+        🇪🇸 ES
+      <% end %>
+    </div>
+
+    <div class="auth-box">
+      <% if session[:user_id] %>
+        <%= link_to "Dashboard", dashboard_path, class: "management-link" %>
+        <%= button_to "Logout", logout_path, method: :delete, style: "background: none; border: none; color: #666; font-size: 0.7rem; cursor: pointer; text-transform: uppercase; margin-left: 10px;" %>
+      <% else %>
+        <%= link_to "⚓ Management Login", login_path, class: "management-link" %>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Main Navigation -->
+  <header class="top-nav">
+    <div class="container wide">
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><%= link_to t('nav.home'), root_path, class: (current_page?(root_path) ? "nav-current" : "") %></li>
+          <li><a href="<%= root_path %>#games-heading"><%= t('nav.games') %></a></li>
+          <li><%= link_to t('nav.ratings'), ratings_path, class: (current_page?(ratings_path) ? "nav-current" : "") %></li>
+          <li><a href="#">Clans</a></li>
+          <li><a href="#">Tournaments</a></li>
+          <li><%= link_to t('nav.media'), patch_notes_path, class: (current_page?(patch_notes_path) ? "nav-current" : "") %></li>
+          <li><%= link_to t('nav.support'), support_path, class: (current_page?(support_path) ? "nav-current" : "") %></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+</div>

@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cookie Settings — Pirate Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #121212;
+      --bg-panel: #1a1a1a;
+      --accent-orange: #ff4500;
+      --accent-gold: #d4af37;
+      --text: #e8e8e8;
+      --text-muted: #a8a8a8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Roboto", sans-serif;
+      background: var(--bg-deep);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    a:hover { color: var(--accent-gold); }
+
+    .container { max-width: 800px; margin: 0 auto; padding: 0 24px; }
+    .container.wide { max-width: 1200px; }
+
+    .top-nav {
+      background: linear-gradient(180deg, #0a0a0a 0%, #141414 100%);
+      border-bottom: 1px solid #2a2a2a;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .top-nav .inner {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      min-height: 48px;
+      gap: 24px;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-family: "Oswald", sans-serif;
+    }
+
+    .nav-links a { color: var(--text-muted); }
+    .nav-links a:hover { color: var(--accent-gold); }
+    .nav-links a.nav-home { color: var(--accent-orange); }
+
+    .legal-page { padding: 40px 0 64px; }
+
+    .legal-header {
+      margin-bottom: 32px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid var(--accent-orange);
+    }
+
+    .legal-header h1 {
+      font-family: "Oswald", sans-serif;
+      font-size: clamp(1.75rem, 4vw, 2.25rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 0 0 12px;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    .legal-meta { font-size: 0.85rem; color: var(--text-muted); margin: 0; }
+
+    .legal-panel {
+      background: var(--bg-panel);
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      padding: 28px 28px 8px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .legal-section { margin-bottom: 28px; }
+
+    .legal-section h2 {
+      font-family: "Oswald", sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-gold);
+      margin: 0 0 12px;
+      padding-top: 4px;
+    }
+
+    .legal-section p {
+      margin: 0 0 12px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .legal-section ul {
+      margin: 0 0 12px;
+      padding-left: 1.25rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .legal-section li { margin-bottom: 6px; }
+    .legal-section strong { color: var(--text); font-weight: 500; }
+
+    .cookie-prefs {
+      margin: 20px 0 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cookie-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+    }
+
+    .cookie-row .label {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .cookie-row .label strong {
+      display: block;
+      font-family: "Oswald", sans-serif;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-gold);
+      margin-bottom: 4px;
+    }
+
+    .cookie-row .label span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .cookie-toggle {
+      font-family: "Oswald", sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid #6a6a6a;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      min-width: 112px;
+      transition:
+        color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+    }
+
+    .cookie-toggle.is-on {
+      border-color: var(--accent-orange);
+      color: var(--accent-orange);
+      background: rgba(255, 69, 0, 0.1);
+      box-shadow: 0 0 14px rgba(255, 69, 0, 0.35);
+    }
+
+    .cookie-toggle:not(:disabled):hover {
+      border-color: #909090;
+      color: #c8c8c8;
+    }
+
+    .cookie-toggle:not(:disabled).is-on:hover {
+      border-color: #ff6b35;
+      color: #ff784a;
+      box-shadow: 0 0 18px rgba(255, 69, 0, 0.45);
+    }
+
+    .cookie-toggle:disabled {
+      cursor: default;
+    }
+
+    .cookie-toggle:disabled:not(.is-on) {
+      opacity: 0.6;
+    }
+
+    .cookie-toggle:focus-visible {
+      outline: 2px solid var(--accent-gold);
+      outline-offset: 3px;
+    }
+
+    .legal-disclaimer {
+      margin-top: 24px;
+      padding: 16px 18px;
+      border-left: 3px solid var(--accent-orange);
+      background: rgba(255, 69, 0, 0.06);
+      border-radius: 0 4px 4px 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .site-footer {
+      background: #0a0a0a;
+      border-top: 1px solid #222;
+      padding: 40px 0 32px;
+    }
+
+    .footer-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .footer-logo {
+      font-family: "Oswald", sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #666;
+    }
+
+    .footer-legal {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      list-style: none;
+      margin: 0 0 20px;
+      padding: 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .footer-legal a:hover { color: var(--text); }
+    .footer-legal .current { color: var(--accent-gold); cursor: default; }
+    .footer-copy { text-align: center; font-size: 0.75rem; color: #555; margin: 0; }
+  </style>
+</head>
+<body>
+  <header class="top-nav">
+    <div class="container wide inner">
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a class="nav-home" href="/">Home</a></li>
+          <li><a href="/#games-heading">Games</a></li>
+          <li><a href="ratings.html">Ratings</a></li>
+          <li><a href="#">Clans</a></li>
+          <li><a href="#">Tournaments</a></li>
+          <li><a href="#">Media</a></li>
+          <li><a href="/support">Support</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="legal-page">
+    <div class="container">
+      <header class="legal-header">
+        <h1>Cookie Settings</h1>
+        <p class="legal-meta">Last charted: 4 April 2026 · How we use cookies &amp; similar tech</p>
+      </header>
+
+      <article class="legal-panel">
+        <section class="legal-section">
+          <h2>1. What be cookies?</h2>
+          <p>
+            Cookies are small files stored on your device. We also use similar technologies such as local storage, pixels, and software development kits (SDKs) in apps. Together we call them <strong>“cookies”</strong> on this page for short.
+          </p>
+        </section>
+
+        <section class="legal-section">
+          <h2>2. Categories we use (demo)</h2>
+          <p>
+            Below is how we <em>would</em> group cookies on a live Pirate Games stack. Use the toggles to try the demo UI—choices are saved in your browser for this page only and do not control real tracking yet.
+          </p>
+          <div class="cookie-prefs" aria-label="Cookie categories">
+            <div class="cookie-row">
+              <div class="label">
+                <strong>Strictly necessary</strong>
+                <span>Login sessions, security tokens, load balancing, remembering cookie choices. Required for basic site and game launcher function.</span>
+              </div>
+              <button type="button" class="cookie-toggle is-on" disabled aria-pressed="true" aria-label="Strictly necessary cookies, always on">Always on</button>
+            </div>
+            <div class="cookie-row">
+              <div class="label">
+                <strong>Functional</strong>
+                <span>Language, accessibility options, UI layout, remembering in-game settings that are not strictly required.</span>
+              </div>
+              <button type="button" class="cookie-toggle" data-cookie-toggle="functional" aria-pressed="false" aria-label="Functional cookies">Off</button>
+            </div>
+            <div class="cookie-row">
+              <div class="label">
+                <strong>Analytics</strong>
+                <span>Aggregated stats on crashes, performance, and feature usage to improve the fleet.</span>
+              </div>
+              <button type="button" class="cookie-toggle" data-cookie-toggle="analytics" aria-pressed="false" aria-label="Analytics cookies">Off</button>
+            </div>
+            <div class="cookie-row">
+              <div class="label">
+                <strong>Marketing</strong>
+                <span>Measuring ad campaigns and limiting how often you see the same promo—only with consent where the law says so.</span>
+              </div>
+              <button type="button" class="cookie-toggle" data-cookie-toggle="marketing" aria-pressed="false" aria-label="Marketing cookies">Off</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="legal-section">
+          <h2>3. First- vs third-party</h2>
+          <p>
+            Some cookies are set by us; others by partners (analytics, ads, embedded video). Those partners have their own policies. We aim to list major partners in a live privacy/cookie statement and honor industry opt-outs where applicable.
+          </p>
+        </section>
+
+        <section class="legal-section">
+          <h2>4. How long they last</h2>
+          <p>
+            <strong>Session cookies</strong> expire when you close the browser. <strong>Persistent cookies</strong> last for a set time (e.g. 30 days to 12 months) depending on their job. You can delete them anytime via browser settings.
+          </p>
+        </section>
+
+        <section class="legal-section">
+          <h2>5. Your controls</h2>
+          <p>
+            Use your browser’s privacy or security settings to block third-party cookies, clear storage, or browse in private mode. In the EEA/UK we would show a consent banner for non-essential cookies on a production site. Links: check your browser’s help pages (Chrome, Firefox, Safari, Edge) for step-by-step instructions.
+          </p>
+        </section>
+
+        <section class="legal-section">
+          <h2>6. Do Not Track</h2>
+          <p>
+            There is no consistent global standard for “Do Not Track” signals. We do not promise to respond to DNT headers until regulators settle on a common approach.
+          </p>
+        </section>
+
+        <section class="legal-section">
+          <h2>7. More detail</h2>
+          <p>
+            For personal data related to cookies, see our <a href="privacy.html">Privacy Policy</a>. Questions: <strong>privacy@pirategames.example</strong> (placeholder).
+          </p>
+        </section>
+
+        <p class="legal-disclaimer">
+          Demo UI only—the toggles store preferences in <strong>localStorage</strong> for this browser. Wire a real CMP/consent tool and vendor list before launch.
+        </p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = "pirategames_cookie_demo_v1";
+      var toggles = document.querySelectorAll("[data-cookie-toggle]");
+
+      function readPrefs() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function writePrefs(prefs) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+        } catch (e) {}
+      }
+
+      function applyState(btn, on) {
+        btn.classList.toggle("is-on", on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        btn.textContent = on ? "On" : "Off";
+      }
+
+      var prefs = readPrefs();
+      toggles.forEach(function (btn) {
+        var key = btn.getAttribute("data-cookie-toggle");
+        if (prefs[key] === true) applyState(btn, true);
+        else applyState(btn, false);
+
+        btn.addEventListener("click", function () {
+          var on = !btn.classList.contains("is-on");
+          applyState(btn, on);
+          var next = readPrefs();
+          next[key] = on;
+          writePrefs(next);
+        });
+      });
+    })();
+  </script>
+
+  <footer class="site-footer">
+    <div class="container wide">
+      <div class="footer-top">
+        <div class="footer-logo" aria-hidden="true">PG</div>
+      </div>
+      <ul class="footer-legal">
+        <li><a href="/terms">Terms of Service</a></li>
+        <li><a href="/privacy">Privacy Policy</a></li>
+        <li><a href="/eula">EULA</a></li>
+        <li><a href="/cookies" class="current" aria-current="page">Cookie Settings</a></li>
+        <li><a href="/contact">Contact</a></li>
+      </ul>
+      <p class="footer-copy">© 2026 Pirate Games. All rights reserved—this ship, our marks, and the loot on these pages be ours; no plunderin' the goods without leave. Fair winds.</p>
+    </div>
+  </footer>
+</body>
+</html>

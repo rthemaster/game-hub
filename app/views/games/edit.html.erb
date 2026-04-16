@@ -1,0 +1,49 @@
+<%- content_for :title, "Edit Game | #{current_setting.site_name}" -%>
+<%- content_for :page_header, 'Edit Game' -%>
+
+<section class="form-panel">
+  <div class="panel-header">
+    <div>
+      <h2>Edit Game</h2>
+      <p>Update the static game file path and description.</p>
+    </div>
+  </div>
+
+  <%= form_with model: @game, class: 'settings-form' do |form| %>
+    <% if @game.errors.any? %>
+      <div class="form-errors">
+        <h4>Fix the issues below:</h4>
+        <ul>
+          <% @game.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <label>
+      <span>Game Name</span>
+      <%= form.text_field :name, placeholder: 'Hangman', required: true %>
+    </label>
+
+    <label>
+      <span>Description</span>
+      <%= form.text_area :description, placeholder: 'A pirate themed word game.', rows: 5, required: true %>
+    </label>
+
+    <label>
+      <span>URL Path</span>
+      <%= form.text_field :url, placeholder: '/galgje.html', required: true %>
+    </label>
+
+    <label>
+      <span>Image URL (optional)</span>
+      <%= form.text_field :image, placeholder: '/icon.png' %>
+    </label>
+
+    <div class="form-actions">
+      <%= link_to 'Cancel', games_path, class: 'button button-outline' %>
+      <%= form.submit 'Update Game', class: 'button button-primary' %>
+    </div>
+  <% end %>
+</section>

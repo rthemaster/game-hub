@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ratings — Pirate Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+  <%= javascript_importmap_tags %>
+  <style>
+    :root {
+      --bg-deep: #121212;
+      --bg-panel: #1a1a1a;
+      --accent-orange: #ff4500;
+      --accent-gold: #d4af37;
+      --text: #e8e8e8;
+      --text-muted: #a8a8a8;
+      --rating-good: #2d6a4f;
+      --rating-good-bright: #40916c;
+      --rating-bad: #6b1c2c;
+      --rating-bad-deep: #3d1018;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Roboto", sans-serif;
+      background: var(--bg-deep);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    a:hover { color: var(--accent-gold); }
+
+    .container { max-width: 800px; margin: 0 auto; padding: 0 24px; }
+    .container.wide { max-width: 1200px; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .top-nav {
+      background: linear-gradient(180deg, #0a0a0a 0%, #141414 100%);
+      border-bottom: 1px solid #2a2a2a;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .top-nav .inner {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      min-height: 48px;
+      gap: 24px;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-family: "Oswald", sans-serif;
+    }
+
+    .nav-links a { color: var(--text-muted); }
+    .nav-links a:hover { color: var(--accent-gold); }
+    .nav-links a.nav-home { color: var(--accent-orange); }
+    .nav-links a.nav-current {
+      color: var(--accent-gold);
+    }
+
+    .legal-page { padding: 40px 0 64px; }
+
+    .legal-header {
+      margin-bottom: 32px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid var(--accent-orange);
+    }
+
+    .legal-header h1 {
+      font-family: "Oswald", sans-serif;
+      font-size: clamp(1.75rem, 4vw, 2.25rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 0 0 12px;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    .legal-meta { font-size: 0.85rem; color: var(--text-muted); margin: 0; }
+
+    .legal-panel {
+      background: var(--bg-panel);
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      padding: 28px 28px 8px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .legal-section { margin-bottom: 28px; }
+
+    .legal-section h2 {
+      font-family: "Oswald", sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-gold);
+      margin: 0 0 12px;
+      padding-top: 4px;
+    }
+
+    .legal-section p {
+      margin: 0 0 12px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .legal-disclaimer {
+      margin-top: 8px;
+      margin-bottom: 28px;
+      padding: 16px 18px;
+      border-left: 3px solid var(--accent-orange);
+      background: rgba(255, 69, 0, 0.06);
+      border-radius: 0 4px 4px 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .rating-card {
+      margin-bottom: 28px;
+      padding: 20px 20px 18px;
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+    }
+
+    .rating-card h3 {
+      font-family: "Oswald", sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin: 0 0 14px;
+      color: var(--text);
+    }
+
+    .rating-bar {
+      display: flex;
+      height: 44px;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid #333;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .rating-bar-good,
+    .rating-bar-bad {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Oswald", sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    .rating-bar-good {
+      width: 50%;
+      background: linear-gradient(180deg, var(--rating-good-bright) 0%, var(--rating-good) 100%);
+      box-shadow: inset 0 0 20px rgba(212, 175, 55, 0.12);
+    }
+
+    .rating-bar-bad {
+      width: 50%;
+      background: linear-gradient(180deg, var(--rating-bad) 0%, var(--rating-bad-deep) 100%);
+    }
+
+    .rating-legend {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .rating-legend .good { color: var(--rating-good-bright); }
+    .rating-legend .bad { color: #c94a5e; }
+
+    .site-footer {
+      background: #0a0a0a;
+      border-top: 1px solid #222;
+      padding: 40px 0 32px;
+    }
+
+    .footer-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .footer-logo {
+      font-family: "Oswald", sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #666;
+    }
+
+    .footer-legal {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      list-style: none;
+      margin: 0 0 20px;
+      padding: 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .footer-legal a:hover { color: var(--text); }
+    .footer-copy { text-align: center; font-size: 0.75rem; color: #555; margin: 0; }
+  </style>
+</head>
+<body>
+  <%= render 'shared/navbar' %>
+
+  <main class="legal-page">
+    <div class="container">
+      <header class="legal-header">
+        <h1><%= t('ratings_page.title') %></h1>
+        <p class="legal-meta">Community verdict · Demo snapshot · 50% fair winds / 50% stormy across the board</p>
+      </header>
+
+      <article class="legal-panel">
+        <section class="legal-section">
+          <h2><%= t('ratings_page.fleet_average') %></h2>
+          <p>
+            Players weigh in after every voyage. This aggregate shows the collective verdict across the entire fleet—every shot fired, every board played, and every pirate's word.
+          </p>
+          <div class="rating-card">
+            <h3>All Pirate Games titles</h3>
+            <div class="rating-bar" role="img" aria-label="Player sentiment: <%= Rating.fleet_good_percentage %>% positive, <%= Rating.fleet_bad_percentage %>% negative">
+              <div class="rating-bar-good" style="width: <%= Rating.fleet_good_percentage %>%;"><%= Rating.fleet_good_percentage %>%<span class="sr-only"> positive</span></div>
+              <div class="rating-bar-bad" style="width: <%= Rating.fleet_bad_percentage %>%;"><%= Rating.fleet_bad_percentage %>%<span class="sr-only"> negative</span></div>
+            </div>
+            <div class="rating-legend">
+              <span class="good">Good — would play again</span>
+              <span class="bad">Bad — needs work</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="legal-section">
+          <h2><%= t('ratings_page.per_game') %></h2>
+          <p>The crew's official verdict across all flagship titles.</p>
+
+          <% @ratings.each do |rating| %>
+            <%= turbo_frame_tag "rating_#{rating.id}" do %>
+              <div class="rating-card">
+              <h3>
+                <%= rating.game_name %>
+                
+                <!-- Display the raw counters nicely on the right -->
+                <span id="counters-<%= rating.id %>" style="font-size: 0.85rem; color: var(--text-muted); font-weight: normal; float: right; letter-spacing: 0;">
+                  <span class="pos-count">👍 <%= number_with_delimiter(rating.positive_reviews.to_i) %></span> &nbsp; 
+                  <span class="neg-count">👎 <%= number_with_delimiter(rating.negative_reviews.to_i) %></span>
+                </span>
+              </h3>
+              
+              <!-- Draw the bars dynamically using the model's auto-calculated percentages -->
+              <div class="rating-bar" role="img" aria-label="<%= rating.game_name %>: <%= rating.good_percentage %>% positive">
+                <div class="rating-bar-good" id="bar-good-<%= rating.id %>" style="width: <%= rating.good_percentage %>%; transition: width 0.4s ease;"><%= rating.good_percentage %>%</div>
+                <div class="rating-bar-bad" id="bar-bad-<%= rating.id %>" style="width: <%= rating.bad_percentage %>%; transition: width 0.4s ease;"><%= rating.bad_percentage %>%</div>
+              </div>
+              
+              <div class="rating-legend">
+                <span class="good">Good</span>
+                <span class="bad">Bad</span>
+              </div>
+
+              <!-- Add these Voting Buttons right here! -->
+              <div class="rating-actions" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #2a2a2a; display: flex; gap: 12px; align-items: center;">
+                <span style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-family: 'Oswald', sans-serif;">
+                  <%= t('ratings_page.rate_game') %>
+                </span>
+                
+                <%= button_to "👍 GOOD", upvote_rating_path(rating), method: :post, form: { class: "vote-form" }, style: "background: #1a1a1a; color: var(--rating-good-bright); border: 1px solid var(--rating-good); padding: 6px 14px; border-radius: 4px; font-family: Oswald, sans-serif; cursor: pointer;" %>
+                
+                <%= button_to "👎 BAD", downvote_rating_path(rating), method: :post, form: { class: "vote-form" }, style: "background: #1a1a1a; color: #c94a5e; border: 1px solid var(--rating-bad); padding: 6px 14px; border-radius: 4px; font-family: Oswald, sans-serif; cursor: pointer;" %>
+              </div>
+              </div>
+            <% end %>
+          <% end %>
+        </section>
+
+        <p class="legal-disclaimer">
+          Real fleet numbers powered by your database! Over <strong><%= number_with_delimiter(@ratings.sum(:positive_reviews).to_i + @ratings.sum(:negative_reviews).to_i) %></strong> voyages recorded across the high seas.
+        </p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container wide">
+      <div class="footer-top">
+        <div class="footer-logo" aria-hidden="true">PG</div>
+      </div>
+      <ul class="footer-legal">
+        <li><a href="/terms">Terms of Service</a></li>
+        <li><a href="/privacy">Privacy Policy</a></li>
+        <li><a href="/eula">EULA</a></li>
+        <li><a href="/cookies">Cookie Settings</a></li>
+        <li><a href="/contact">Contact</a></li>
+      </ul>
+      <p class="footer-copy">© 2026 Pirate Games. All rights reserved—this ship, our marks, and the loot on these pages be ours; no plunderin' the goods without leave. Fair winds.</p>
+    </div>
+  </footer>
+  <script>
+    document.addEventListener('submit', function(event) {
+      if (event.target.classList.contains('vote-form')) {
+        event.preventDefault();
+        const form = event.target;
+        const url = form.action;
+        const ratingId = form.closest('[id^="rating_"]').id.split('_')[1];
+
+        fetch(url, {
+          method: 'POST',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json',
+            'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          // Update counters
+          const counterSpan = document.getElementById(`counters-${ratingId}`);
+          if (counterSpan) {
+            counterSpan.querySelector('.pos-count').textContent = `👍 ${data.positive.toLocaleString()}`;
+            counterSpan.querySelector('.neg-count').textContent = `👎 ${data.negative.toLocaleString()}`;
+          }
+
+          // Update bars
+          const goodBar = document.getElementById(`bar-good-${ratingId}`);
+          const badBar = document.getElementById(`bar-bad-${ratingId}`);
+          
+          if (goodBar) {
+            goodBar.style.width = `${data.good_percent}%`;
+            goodBar.textContent = `${data.good_percent}%`;
+          }
+          if (badBar) {
+            badBar.style.width = `${data.bad_percent}%`;
+            badBar.textContent = `${data.bad_percent}%`;
+          }
+        })
+        .catch(error => console.error('Error voting:', error));
+      }
+    });
+  </script>
+</body>
+</html>

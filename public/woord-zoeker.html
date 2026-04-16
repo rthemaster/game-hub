@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Woordzoeker — Pirate Development</title>
+  <meta name="description" content="Een klassiek woordzoeker spel. Vind alle woorden in het rooster!" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== CSS RESET & TOKENS — Pirate Theme (matches index.html) ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-deep:       #121212;
+      --bg-panel:      #1a1a1a;
+      --bg-panel2:     #222222;
+      --border:        #2a2a2a;
+      --accent-orange: #ff4500;
+      --accent-gold:   #d4af37;
+      --success:       #4ade80;
+      --danger:        #f87171;
+      --text:          #e8e8e8;
+      --text-muted:    #a8a8a8;
+      --cell-size:     clamp(30px, 5vw, 48px);
+      --radius:        6px;
+      --shadow:        0 8px 32px rgba(0,0,0,0.45);
+      --oswald:        'Oswald', sans-serif;
+      --sans:          'Roboto', sans-serif;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg-deep);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 16px 60px;
+      line-height: 1.5;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    a:hover { color: var(--accent-gold); }
+
+    /* ===== TOP NAV ===== */
+    .top-nav {
+      width: 100%;
+      background: linear-gradient(180deg, #0a0a0a 0%, #141414 100%);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+    }
+    .top-nav .inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 52px;
+      padding: 0 24px;
+    }
+    .nav-brand {
+      font-family: var(--oswald);
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .btn-back {
+      font-family: var(--oswald);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 8px 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-back:hover {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      background: rgba(212,175,55,.08);
+    }
+
+    /* ===== PAGE TITLE ===== */
+    .page-title {
+      font-family: var(--oswald);
+      font-size: clamp(2rem, 6vw, 3rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 6px;
+      background: linear-gradient(180deg, #fff 0%, #c9c9c9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .page-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    /* ===== STATS BAR ===== */
+    .stats-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 100px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label {
+      font-family: var(--oswald);
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    .stat-value.accent  { color: var(--accent-orange); }
+    .stat-value.success { color: var(--success); }
+    .stat-value.warning { color: var(--accent-gold); }
+
+    /* ===== MAIN LAYOUT ===== */
+    .game-layout {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    /* ===== GRID ===== */
+    .grid-wrapper {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #grid {
+      display: grid;
+      gap: 3px;
+    }
+    .cell {
+      width:  var(--cell-size);
+      height: var(--cell-size);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(var(--cell-size) * 0.42);
+      font-weight: 700;
+      border-radius: 4px;
+      cursor: pointer;
+      background: var(--bg-panel2);
+      color: var(--text);
+      border: 1px solid transparent;
+      transition: background 0.12s, border-color 0.12s, transform 0.1s, color 0.15s;
+      position: relative;
+      z-index: 1;
+    }
+    .cell:hover {
+      background: rgba(255,69,0,0.18);
+      border-color: var(--accent-orange);
+      transform: scale(1.08);
+      z-index: 2;
+    }
+    .cell.selecting {
+      background: rgba(212,175,55,0.25);
+      border-color: var(--accent-gold);
+      color: #fff;
+    }
+    .cell.found {
+      background: linear-gradient(135deg, rgba(255,69,0,0.3), rgba(212,175,55,0.25));
+      border-color: var(--accent-gold);
+      color: #fff;
+      animation: pop-found 0.35s ease;
+    }
+    .cell.wrong-flash {
+      background: rgba(248,113,113,0.45) !important;
+      border-color: var(--danger) !important;
+      animation: flash-red 0.45s ease;
+    }
+
+    @keyframes pop-found {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    @keyframes flash-red {
+      0%,100% { background: rgba(248,113,113,0.45); }
+      50%      { background: rgba(248,113,113,0.7); }
+    }
+
+    /* ===== WORD LIST PANEL ===== */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      min-width: 220px;
+      max-width: 280px;
+      flex: 1;
+    }
+    .panel h2 {
+      font-family: var(--oswald);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    #word-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    #word-list li {
+      padding: 9px 14px;
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      background: var(--bg-panel2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #word-list li::before {
+      content: '○';
+      font-size: 0.7em;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: all 0.3s;
+    }
+    #word-list li.found-word {
+      background: rgba(74,222,128,0.08);
+      border-color: rgba(74,222,128,0.3);
+      color: var(--success);
+      text-decoration: line-through;
+      opacity: 0.75;
+    }
+    #word-list li.found-word::before {
+      content: '✓';
+      color: var(--success);
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      margin-top: 20px;
+      background: var(--bg-panel2);
+      border-radius: 999px;
+      height: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    #progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-orange), var(--accent-gold));
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+    .progress-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      text-align: right;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 24px;
+    }
+    button {
+      font-family: var(--oswald);
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 11px 24px;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(180deg, #ff6b2e 0%, var(--accent-orange) 50%, #cc3700 100%);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(255,69,0,.45), 0 4px 12px rgba(0,0,0,.45);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 22px rgba(255,69,0,.6), 0 6px 18px rgba(0,0,0,.5);
+      filter: brightness(1.08);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      background: rgba(212,175,55,.08);
+    }
+    .btn-danger {
+      background: rgba(248,113,113,.12);
+      color: var(--danger);
+      border: 1px solid rgba(248,113,113,.3);
+    }
+    .btn-danger:hover {
+      background: rgba(248,113,113,.22);
+      transform: translateY(-1px);
+    }
+
+    /* ===== ROUND COMPLETE OVERLAY ===== */
+    #overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,10,10,.88);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    #overlay.show { display: flex; }
+    .overlay-card {
+      background: var(--bg-panel);
+      border: 1px solid #3a3a3a;
+      border-radius: var(--radius);
+      padding: 48px 56px;
+      text-align: center;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.65);
+      animation: slide-up 0.4s cubic-bezier(0.34,1.56,0.64,1);
+      max-width: 420px;
+      width: 90%;
+    }
+    @keyframes slide-up {
+      from { opacity: 0; transform: translateY(40px) scale(0.92); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .overlay-card .emoji { font-size: 4rem; margin-bottom: 12px; }
+    .overlay-card h2 {
+      font-family: var(--oswald);
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+    }
+    .overlay-card p { color: var(--text-muted); margin-bottom: 28px; font-size: 1rem; }
+    .overlay-stats {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+    .overlay-stat {
+      background: var(--bg-panel2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 20px;
+    }
+    .overlay-stat .val { font-size: 1.4rem; font-weight: 700; color: var(--accent-gold); }
+    .overlay-stat .lbl { font-family: var(--oswald); font-size: 0.65rem; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; }
+
+    /* ===== DIFFICULTY SELECTOR ===== */
+    .difficulty-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .diff-btn {
+      font-family: var(--oswald);
+      padding: 7px 18px;
+      border-radius: var(--radius);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--bg-panel2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .diff-btn.active {
+      background: linear-gradient(180deg, #ff6b2e 0%, var(--accent-orange) 50%, #cc3700 100%);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 0 10px rgba(255,69,0,.4);
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      margin-top: 48px;
+      padding: 20px 0;
+      border-top: 1px solid var(--border);
+      width: 100%;
+      max-width: 1100px;
+      font-size: 0.78rem;
+      color: #555;
+      text-align: center;
+      font-family: var(--sans);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 600px) {
+      :root { --cell-size: 32px; }
+      .panel { min-width: 100%; max-width: 100%; }
+      .overlay-card { padding: 36px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="inner">
+    <span class="nav-brand">☠ Pirate Games</span>
+    <div style="display: flex; gap: 10px;">
+        <button class="btn-secondary" style="font-size: 0.8rem; padding: 6px 12px; height: auto;" onclick="openEditName()">✎ Naam</button>
+        <a href="/" class="btn-back">← Terug</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ========================= EDIT NAME OVERLAY ========================= -->
+<div id="edit-name-overlay" role="dialog" aria-modal="true" style="display: none; position: fixed; inset: 0; background: rgba(10,10,10,.88); backdrop-filter: blur(8px); align-items: center; justify-content: center; z-index: 2000; padding: 24px;">
+    <div class="stat-card" style="padding: 30px; text-align: center; max-width: 400px; width: 100%;">
+        <h3 style="font-size: 1.4rem; margin-bottom: 20px; color: var(--accent-gold); font-family: 'Oswald', sans-serif; text-transform: uppercase;">Naam Bewerken</h3>
+        <input type="text" id="edit-name" placeholder="Speler 1" style="width: 100%; padding: 12px; margin-bottom: 20px; background: rgba(0,0,0,0.5); border: 1px solid var(--border); border-radius: 6px; font-size: 1.2rem; text-align: center; color: white;" maxlength="12" />
+        <div style="display: flex; gap: 10px; justify-content: center;">
+            <button class="btn-primary" onclick="saveName()">Opslaan</button>
+            <button class="btn-secondary" onclick="closeEditName()">Annuleren</button>
+        </div>
+    </div>
+</div>
+
+<div class="page-title">🗺 Woordzoeker</div>
+<div class="page-subtitle">Vind alle verborgen woorden in het rooster!</div>
+
+<!-- Stat cards -->
+<div class="stats-bar">
+  <div class="stat-card">
+    <span class="stat-label">Ronde</span>
+    <span class="stat-value accent" id="stat-round">1</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Score</span>
+    <span class="stat-value success" id="stat-score">0</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Tijd</span>
+    <span class="stat-value warning" id="stat-timer">0:00</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Resterend</span>
+    <span class="stat-value" id="stat-remaining">—</span>
+  </div>
+</div>
+
+<!-- Difficulty -->
+<div class="difficulty-row">
+  <button class="diff-btn active" data-size="10" id="diff-easy">Makkelijk (10×10)</button>
+  <button class="diff-btn" data-size="13"  id="diff-medium">Normaal (13×13)</button>
+  <button class="diff-btn" data-size="16"  id="diff-hard">Moeilijk (16×16)</button>
+</div>
+
+<!-- Game area -->
+<div class="game-layout">
+  <div class="grid-wrapper">
+    <div id="grid"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Woorden</h2>
+    <ul id="word-list"></ul>
+    <div class="progress-wrap">
+      <div id="progress-bar"></div>
+    </div>
+    <p class="progress-text" id="progress-text">0 / 0 gevonden</p>
+  </div>
+</div>
+
+<!-- Buttons -->
+<div class="btn-row">
+  <button class="btn-primary" id="btn-next-round">Volgende Ronde →</button>
+  <button class="btn-secondary" id="btn-hint">💡 Hint</button>
+  <button class="btn-danger" id="btn-restart">↺ Opnieuw</button>
+</div>
+
+<!-- Round complete overlay -->
+<div id="overlay">
+  <div class="overlay-card">
+    <div class="emoji">🎉</div>
+    <h2>Ronde Voltooid!</h2>
+    <p>Je hebt alle woorden gevonden!</p>
+    <div class="overlay-stats">
+      <div class="overlay-stat">
+        <div class="val" id="ov-time">—</div>
+        <div class="lbl">Tijd</div>
+      </div>
+      <div class="overlay-stat">
+        <div class="val" id="ov-score">—</div>
+        <div class="lbl">Score</div>
+      </div>
+      <div class="overlay-stat">
+        <div class="val" id="ov-round">—</div>
+        <div class="lbl">Ronde</div>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:0">
+      <button class="btn-primary" id="ov-next">Volgende Ronde →</button>
+      <button class="btn-danger"  id="ov-restart">↺ Opnieuw</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Woordzoeker &copy; 2026 &mdash; Volledig offline gespeeld &mdash; Pirate Games
+</footer>
+
+<script>
+/* ======================================================
+   WOORDZOEKER — pure vanilla JS word search game
+   ====================================================== */
+
+// ── Word pool ──────────────────────────────────────────
+const WORD_POOL = [
+  'PIRAAT', 'SCHAT', 'ANKER', 'KANON', 'ZWAARD',
+  'KOMPAS', 'KAART', 'STORM', 'GOLF', 'SCHIP',
+  'ZEIL', 'MAST', 'BOORD', 'HAVEN', 'EILAND',
+  'OCEAAN', 'DIEPTE', 'VLAG', 'HOOFD', 'ROER',
+  'DOLFIJN', 'HAAI', 'INKTVIS', 'WALVIS', 'KREEFT',
+  'KORAAL', 'ZEEMEEUW', 'ALBATROS', 'GOUD', 'ROBIJN',
+  'EMERALD', 'DIAMANT', 'ZILVER', 'BUIT', 'AVONTUUR'
+];
+const WORDS_PER_ROUND = 8;
+const DIRECTIONS = [
+  [0, 1], [0, -1], [1, 0], [-1, 0],   // H+, H-, V+, V-
+  [1, 1], [1, -1], [-1, 1], [-1, -1]  // Diagonals
+];
+
+// ── State ──────────────────────────────────────────────
+let state = {
+  gridSize:       10,
+  round:          1,
+  score:          0,
+  grid:           [],         // 2D array of char
+  placedWords:    [],         // [{ word, cells:[{r,c}] }]
+  foundWords:     new Set(),
+  previousPlacements: [],     // prevent same positions next round
+  selecting:      false,
+  selectionStart: null,       // {r, c}
+  selectedCells:  [],         // [{r, c}]
+  timerInterval:  null,
+  timerSeconds:   0,
+  hintUsed:       false,
+  currentWords:   [],         // words active this round
+};
+
+// ── DOM refs ───────────────────────────────────────────
+const $grid      = document.getElementById('grid');
+const $wordList  = document.getElementById('word-list');
+const $overlay   = document.getElementById('overlay');
+const $progress  = document.getElementById('progress-bar');
+const $progText  = document.getElementById('progress-text');
+const $statRound = document.getElementById('stat-round');
+const $statScore = document.getElementById('stat-score');
+const $statTimer = document.getElementById('stat-timer');
+const $statRem   = document.getElementById('stat-remaining');
+const $ovTime    = document.getElementById('ov-time');
+const $ovScore   = document.getElementById('ov-score');
+const $ovRound   = document.getElementById('ov-round');
+
+let playerName = 'SPELER 1';
+
+// ── Name editing & Leaderboard ─────────────────────────
+function openEditName() {
+    document.getElementById('edit-name').value = playerName;
+    document.getElementById('edit-name-overlay').style.display = 'flex';
+}
+
+function closeEditName() {
+    document.getElementById('edit-name-overlay').style.display = 'none';
+}
+
+function saveName() {
+    const val = document.getElementById('edit-name').value.trim().toUpperCase();
+    if (val) playerName = val;
+    closeEditName();
+}
+
+function saveLeaderboard() {
+    if (playerName === 'SPELER 1') return;
+    
+    let leaderboard = JSON.parse(localStorage.getItem('woordzoeker_scores')) || [];
+    if (!Array.isArray(leaderboard)) leaderboard = [];
+
+    const index = leaderboard.findIndex(p => p.name === playerName);
+    if (index !== -1) {
+        leaderboard[index].score += 1; // Count each completed round as a score
+    } else {
+        leaderboard.push({ name: playerName, score: 1 });
+    }
+
+    localStorage.setItem('woordzoeker_scores', JSON.stringify(leaderboard));
+}
+
+// ── Utility ───────────────────────────────────────────
+/** Fisher–Yates shuffle (in-place). */
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/** Random int in [0, max). */
+function rand(max) { return Math.floor(Math.random() * max); }
+
+/** Format seconds to M:SS. */
+function fmtTime(s) {
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+// ── Timer ─────────────────────────────────────────────
+function startTimer() {
+  clearInterval(state.timerInterval);
+  state.timerSeconds = 0;
+  $statTimer.textContent = '0:00';
+  state.timerInterval = setInterval(() => {
+    state.timerSeconds++;
+    $statTimer.textContent = fmtTime(state.timerSeconds);
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(state.timerInterval);
+}
+
+// ── Grid generation ────────────────────────────────────
+/**
+ * generateGrid()
+ * Creates an empty GRIDSIZE × GRIDSIZE 2D array, then places all
+ * words and fills remaining cells with random uppercase letters.
+ */
+function generateGrid() {
+  const size = state.gridSize;
+
+  // blank grid
+  state.grid = Array.from({ length: size }, () => Array(size).fill(''));
+  state.placedWords = [];
+
+  // pick words for this round
+  state.currentWords = pickWords();
+
+  // place them
+  placeWordsRandomly(state.currentWords);
+
+  // fill blanks with random letters
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      if (!state.grid[r][c]) {
+        state.grid[r][c] = letters[rand(letters.length)];
+      }
+    }
+  }
+}
+
+/**
+ * pickWords()
+ * Choose WORDS_PER_ROUND words from the pool, preferring words that fit
+ * within the current grid size.
+ */
+function pickWords() {
+  const eligible = WORD_POOL.filter(w => w.length <= state.gridSize - 1);
+  shuffle(eligible);
+  return eligible.slice(0, WORDS_PER_ROUND);
+}
+
+/**
+ * placeWordsRandomly(words)
+ * Attempts to place each word at a random position and direction.
+ * Avoids identical placements as the previous round.
+ * Returns true if all words were placed.
+ */
+function placeWordsRandomly(words) {
+  const size   = state.gridSize;
+  const placed = [];
+
+  for (const word of words) {
+    let success = false;
+    const tried = new Set();
+    const maxAttempts = 300;
+
+    for (let attempt = 0; attempt < maxAttempts && !success; attempt++) {
+      const dirIdx = rand(DIRECTIONS.length);
+      const [dr, dc] = DIRECTIONS[dirIdx];
+      const r = rand(size);
+      const c = rand(size);
+      const key = `${word}|${r},${c}|${dirIdx}`;
+
+      if (tried.has(key)) continue;
+      tried.add(key);
+
+      // Check if placement was used in the previous round
+      const wasPrev = state.previousPlacements.some(p =>
+        p.word === word && p.r === r && p.c === c && p.dirIdx === dirIdx
+      );
+      if (wasPrev && attempt < 200) continue; // keep trying to find different spot
+
+      // Check bounds and conflicts
+      const cells = [];
+      let fits = true;
+      for (let i = 0; i < word.length; i++) {
+        const nr = r + dr * i;
+        const nc = c + dc * i;
+        if (nr < 0 || nr >= size || nc < 0 || nc >= size) { fits = false; break; }
+        const existing = state.grid[nr][nc];
+        if (existing && existing !== word[i]) { fits = false; break; }
+        cells.push({ r: nr, c: nc });
+      }
+
+      if (fits) {
+        // Write word into grid
+        for (let i = 0; i < word.length; i++) {
+          state.grid[cells[i].r][cells[i].c] = word[i];
+        }
+        placed.push({ word, cells, r, c, dirIdx });
+        success = true;
+      }
+    }
+
+    if (!success) {
+      // Fallback: horizontal placement at guaranteed location
+      const r2 = placed.length % size;
+      const cells = [];
+      for (let i = 0; i < word.length && i < size; i++) {
+        state.grid[r2][i] = word[i];
+        cells.push({ r: r2, c: i });
+      }
+      placed.push({ word, cells, r: r2, c: 0, dirIdx: 0 });
+    }
+  }
+
+  state.placedWords = placed;
+  // save placements for next round collision detection
+  state.previousPlacements = placed.map(({ word, r, c, dirIdx }) => ({ word, r, c, dirIdx }));
+}
+
+// ── Render grid ────────────────────────────────────────
+function renderGrid() {
+  const size = state.gridSize;
+  $grid.style.gridTemplateColumns = `repeat(${size}, var(--cell-size))`;
+  $grid.innerHTML = '';
+
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.textContent = state.grid[r][c];
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+
+      // Only pointerdown per cell; move + up handled at document level
+      cell.addEventListener('pointerdown', onPointerDown);
+
+      $grid.appendChild(cell);
+    }
+  }
+
+  // Re-apply found highlights
+  state.foundWords.forEach(word => {
+    const entry = state.placedWords.find(p => p.word === word);
+    if (entry) entry.cells.forEach(({ r, c }) => getCellEl(r, c)?.classList.add('found'));
+  });
+}
+
+function renderWordList() {
+  $wordList.innerHTML = '';
+  for (const { word } of state.placedWords) {
+    const li = document.createElement('li');
+    li.id = `word-item-${word}`;
+    li.textContent = word;
+    if (state.foundWords.has(word)) li.classList.add('found-word');
+    $wordList.appendChild(li);
+  }
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = state.placedWords.length;
+  const found = state.foundWords.size;
+  const pct   = total ? (found / total) * 100 : 0;
+  $progress.style.width       = pct + '%';
+  $progText.textContent       = `${found} / ${total} gevonden`;
+  $statRem.textContent        = total - found;
+  $statScore.textContent      = state.score;
+  $statRound.textContent      = state.round;
+}
+
+function getCellEl(r, c) {
+  return $grid.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+}
+
+// ── Selection logic ────────────────────────────────────
+// NOTE: We do NOT use setPointerCapture because that redirects all
+// subsequent events to the capturing element, preventing pointerenter
+// from firing on individual cells. Instead we use document-level
+// pointermove + elementFromPoint to track the cell under the cursor.
+
+function onPointerDown(e) {
+  e.preventDefault();
+  const { r, c } = cellCoords(e.currentTarget);
+  state.selecting      = true;
+  state.selectionStart = { r, c };
+  state.selectedCells  = [{ r, c }];
+  applySelectingClass();
+}
+
+// Attached to document so it fires even when the pointer moves fast
+function onPointerMove(e) {
+  if (!state.selecting) return;
+  // Find the element currently under the pointer
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  if (!el || !el.classList.contains('cell')) return;
+  const { r, c } = cellCoords(el);
+  buildSelectionLine(state.selectionStart, { r, c });
+  applySelectingClass();
+}
+
+function onPointerUp(e) {
+  if (!state.selecting) return;
+  state.selecting = false;
+  checkSelection();
+}
+
+/** Resolve which cells fall on the straight line from start → end. */
+function buildSelectionLine(start, end) {
+  const dr = Math.sign(end.r - start.r);
+  const dc = Math.sign(end.c - start.c);
+
+  // Only allow proper directions (H, V, diagonal)
+  const rdiff = Math.abs(end.r - start.r);
+  const cdiff = Math.abs(end.c - start.c);
+  if (rdiff !== 0 && cdiff !== 0 && rdiff !== cdiff) {
+    // not a valid diagonal — keep start only
+    state.selectedCells = [start];
+    return;
+  }
+
+  const cells = [];
+  let r = start.r, c = start.c;
+  const steps = Math.max(rdiff, cdiff);
+  for (let i = 0; i <= steps; i++) {
+    cells.push({ r, c });
+    r += dr;
+    c += dc;
+  }
+  state.selectedCells = cells;
+}
+
+function applySelectingClass() {
+  // clear all selecting
+  $grid.querySelectorAll('.cell.selecting').forEach(el => el.classList.remove('selecting'));
+  // apply to current selection (skip already-found)
+  for (const { r, c } of state.selectedCells) {
+    const el = getCellEl(r, c);
+    if (el && !el.classList.contains('found')) el.classList.add('selecting');
+  }
+}
+
+function cellCoords(el) {
+  return { r: +el.dataset.r, c: +el.dataset.c };
+}
+
+// ── Check & highlight ──────────────────────────────────
+/**
+ * checkSelection()
+ * Reads the letters of the selected cells and sees if they form
+ * any (not-yet-found) placed word (forwards or backwards).
+ */
+function checkSelection() {
+  clearSelectingClass();
+
+  const cells  = state.selectedCells;
+  if (cells.length < 2) return;
+
+  const letters = cells.map(({ r, c }) => state.grid[r][c]).join('');
+  const rev     = letters.split('').reverse().join('');
+
+  for (const entry of state.placedWords) {
+    if (state.foundWords.has(entry.word)) continue;
+
+    if (letters === entry.word || rev === entry.word) {
+      // Verify that the selected cells exactly match the placed cells
+      const matchCells = cells.length === entry.cells.length &&
+        cells.every(sc => entry.cells.some(ec => ec.r === sc.r && ec.c === sc.c));
+
+      if (matchCells) {
+        highlightWord(entry);
+        return;
+      }
+    }
+  }
+
+  // Wrong selection — flash red
+  flashWrong(cells);
+}
+
+/**
+ * highlightWord(entry)
+ * Marks the word as found, animates the cells, and updates scores.
+ */
+function highlightWord(entry) {
+  state.foundWords.add(entry.word);
+
+  entry.cells.forEach(({ r, c }) => {
+    const el = getCellEl(r, c);
+    if (el) {
+      el.classList.remove('selecting');
+      el.classList.add('found');
+    }
+  });
+
+  // Mark word list item
+  const li = document.getElementById(`word-item-${entry.word}`);
+  if (li) li.classList.add('found-word');
+
+  // Score: base points + time bonus
+  const timeBonus  = Math.max(0, 60 - state.timerSeconds) ;
+  const wordPoints = entry.word.length * 10;
+  state.score += wordPoints + (state.foundWords.size === state.placedWords.length ? timeBonus : 0);
+
+  updateProgress();
+
+  // Check win condition
+  if (state.foundWords.size === state.placedWords.length) {
+    setTimeout(showRoundComplete, 600);
+  }
+}
+
+function flashWrong(cells) {
+  for (const { r, c } of cells) {
+    const el = getCellEl(r, c);
+    if (!el || el.classList.contains('found')) continue;
+    el.classList.add('wrong-flash');
+    setTimeout(() => el.classList.remove('wrong-flash'), 500);
+  }
+}
+
+function clearSelectingClass() {
+  $grid.querySelectorAll('.cell.selecting').forEach(el => el.classList.remove('selecting'));
+}
+
+// ── Round complete ─────────────────────────────────────
+function showRoundComplete() {
+  stopTimer();
+  $ovTime.textContent  = fmtTime(state.timerSeconds);
+  $ovScore.textContent = state.score;
+  $ovRound.textContent = state.round;
+  $overlay.classList.add('show');
+  saveLeaderboard();
+}
+
+// ── Next round ─────────────────────────────────────────
+/**
+ * nextRound()
+ * Increments the round counter, resets selections and found words,
+ * then generates a fresh grid with words placed in new positions.
+ */
+function nextRound() {
+  $overlay.classList.remove('show');
+  state.round++;
+  state.foundWords   = new Set();
+  state.hintUsed     = false;
+
+  generateGrid();
+  renderGrid();
+  renderWordList();
+  startTimer();
+}
+
+// ── Restart game ───────────────────────────────────────
+function restartGame() {
+  $overlay.classList.remove('show');
+  state.round        = 1;
+  state.score        = 0;
+  state.foundWords   = new Set();
+  state.hintUsed     = false;
+  state.previousPlacements = [];
+
+  generateGrid();
+  renderGrid();
+  renderWordList();
+  startTimer();
+}
+
+// ── Hint ───────────────────────────────────────────────
+function useHint() {
+  // Find first unfound word and briefly flash its first cell
+  const unfound = state.placedWords.filter(p => !state.foundWords.has(p.word));
+  if (!unfound.length) return;
+
+  const target = unfound[rand(unfound.length)];
+  const { r, c } = target.cells[0];
+  const el = getCellEl(r, c);
+  if (!el) return;
+
+  el.style.boxShadow = '0 0 0 3px #f59e0b, 0 0 18px #f59e0b';
+  el.style.background = 'rgba(245,158,11,0.35)';
+  setTimeout(() => {
+    el.style.boxShadow = '';
+    el.style.background = '';
+  }, 1200);
+}
+
+// ── Difficulty buttons ─────────────────────────────────
+document.querySelectorAll('.diff-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.gridSize = +btn.dataset.size;
+    restartGame();
+  });
+});
+
+// ── Button events ──────────────────────────────────────
+document.getElementById('btn-next-round').addEventListener('click', () => {
+  // Only allow if round is complete or as a skip
+  nextRound();
+});
+document.getElementById('btn-restart').addEventListener('click', restartGame);
+document.getElementById('btn-hint').addEventListener('click',   useHint);
+document.getElementById('ov-next').addEventListener('click',    nextRound);
+document.getElementById('ov-restart').addEventListener('click', restartGame);
+
+// ── Global pointer listeners for drag selection ──────────
+// pointermove fires on document so we never miss a move even when the
+// pointer slides between cells quickly or outside the grid.
+document.addEventListener('pointermove', onPointerMove);
+document.addEventListener('pointerup',   onPointerUp);
+
+// ── Init ───────────────────────────────────────────────
+restartGame();
+</script>
+</body>
+</html>

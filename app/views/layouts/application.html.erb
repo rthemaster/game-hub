@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for?(:title) ? content_for(:title) : current_setting.site_name %></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="<%= current_setting.site_name %>">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= yield :head %>
+  </head>
+
+  <body class="pirate-shell">
+    <div class="pirate-layout">
+      <aside class="pirate-sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-mark">☠️</div>
+          <div>
+            <h1><%= current_setting.site_name %></h1>
+            <p><%= current_setting.description.truncate(60) %></p>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <%= link_to 'Dashboard', dashboard_path, class: "sidebar-link #{'active' if current_page?(dashboard_path)}" %>
+          <%= link_to 'Games', games_path, class: "sidebar-link #{'active' if current_page?(games_path)}" %>
+          <%= link_to 'Settings', edit_settings_path, class: "sidebar-link #{'active' if current_page?(edit_settings_path)}" %>
+        </nav>
+      </aside>
+
+      <div class="admin-main">
+        <header class="admin-topbar">
+          <div class="topbar-title">
+            <h2><%= content_for?(:page_header) ? yield(:page_header) : 'Enemy Log' %></h2>
+            <p class="topbar-subtitle">Blackwater command deck and fleet controls.</p>
+          </div>
+          <div class="topbar-actions">
+            <span class="profile-chip">
+              <span class="profile-icon">⚓</span>
+              <%= current_user&.email || 'Captain' %>
+            </span>
+            <%= button_to logout_path, method: :delete, class: 'button button-danger' do %>
+              Logout
+            <% end %>
+          </div>
+        </header>
+
+        <main class="admin-content">
+          <%= render 'shared/flash' %>
+          <%= yield %>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
